@@ -25,4 +25,15 @@ export const GAMES: Game[] = [
     best: 48200,
     plays: "1.8K",
   },
+  {
+    id: "arkanoid",
+    title: "ARKANOID",
+    short: "Devuelve la bola y rompe todos los bloques.",
+    long: "Mueve la pala con el ratón o las flechas para que la bola no caiga. Cada bloque roto vale 10 puntos y cada uno de los 5 niveles acelera la bola. Tienes tres vidas para limpiarlos todos.",
+    cat: "ARCADE",
+    cover: "cover-arkanoid",
+    color: "yellow",
+    best: 1980,
+    plays: "1.5K",
+  },
 ];

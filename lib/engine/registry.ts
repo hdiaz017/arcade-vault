@@ -1,0 +1,15 @@
+// Motor de cada juego jugable. Solo se importa desde código cliente.
+
+import type { PlayableId } from "./meta";
+import type { CreateGame } from "./types";
+import { createAsteroidsGame } from "@/lib/asteroids/engine";
+
+// El tipo obliga a tener los mismos ids que `meta.ts`: ni uno más ni uno menos.
+const FACTORIES: Record<PlayableId, CreateGame> = {
+  asteroids: createAsteroidsGame,
+};
+
+/** Motor de un juego jugable; `undefined` si el juego solo tiene demo. */
+export function getGameFactory(id: string): CreateGame | undefined {
+  return Object.hasOwn(FACTORIES, id) ? FACTORIES[id as PlayableId] : undefined;
+}

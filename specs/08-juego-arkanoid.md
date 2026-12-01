@@ -1,6 +1,6 @@
 # SPEC 08 — Juego Arkanoid jugable con leaderboard
 
-> **Status:** approved
+> **Status:** implemented
 > **Depends on:** SPEC 05, SPEC 06, SPEC 07
 > **Date:** 2026-11-30
 > **Objective:** Hacer jugable ARKANOID en `/juegos/arkanoid/jugar`, portando `references/started-games/04-arkanoid/`, y registrar sus puntuaciones en el leaderboard.

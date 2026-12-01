@@ -9,6 +9,9 @@ import {
   BLOCK_W,
   BLOCKS_ORIGIN_X,
   BLOCKS_ORIGIN_Y,
+  EXPLOSION_DURATION,
+  H,
+  PADDLE_BOUNCE_MARGIN,
   PADDLE_H,
   PADDLE_W,
   PADDLE_Y,
@@ -65,4 +68,79 @@ export function createBlocks(level: Level): Block[] {
     h: BLOCK_H,
     color,
   }));
+}
+
+export function moveBall(ball: Ball, dt: number) {
+  ball.x += ball.vx * dt;
+  ball.y += ball.vy * dt;
+}
+
+/**
+ * Rebota en las paredes izquierda y derecha y en el techo.
+ * Devuelve los rebotes del frame: en una esquina son dos.
+ */
+export function bounceOffWalls(ball: Ball): number {
+  let bounces = 0;
+  if (ball.x <= 0) {
+    ball.x = 0;
+    ball.vx = Math.abs(ball.vx);
+    bounces++;
+  }
+  if (ball.x + ball.w >= W) {
+    ball.x = W - ball.w;
+    ball.vx = -Math.abs(ball.vx);
+    bounces++;
+  }
+  if (ball.y <= 0) {
+    ball.y = 0;
+    ball.vy = Math.abs(ball.vy);
+    bounces++;
+  }
+  return bounces;
+}
+
+/** Rebote con ángulo fijo: sube la bola y conserva `vx`, toque donde toque. */
+export function bounceOffPaddle(ball: Ball, paddle: Paddle): boolean {
+  const bottom = ball.y + ball.h;
+  const hit =
+    ball.vy > 0 &&
+    ball.x + ball.w > paddle.x &&
+    ball.x < paddle.x + paddle.w &&
+    bottom >= paddle.y &&
+    bottom <= paddle.y + paddle.h + PADDLE_BOUNCE_MARGIN;
+  if (!hit) return false;
+  ball.y = paddle.y - ball.h;
+  ball.vy = -Math.abs(ball.vy);
+  return true;
+}
+
+function overlaps(a: Rect, b: Rect): boolean {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+/**
+ * Rompe como mucho un bloque: lo quita de `blocks`, invierte `vy` (también en
+ * golpes de lado) y lo devuelve.
+ */
+export function breakBlock(ball: Ball, blocks: Block[]): Block | null {
+  const index = blocks.findIndex((block) => overlaps(ball, block));
+  if (index === -1) return null;
+  const [block] = blocks.splice(index, 1);
+  ball.vy = -ball.vy;
+  return block;
+}
+
+/** La bola ha salido por abajo. */
+export function isBallLost(ball: Ball): boolean {
+  return ball.y > H;
+}
+
+export function createExplosion({ x, y, w, h, color }: Block): Explosion {
+  return { x, y, w, h, color, elapsed: 0 };
+}
+
+/** Avanza las explosiones y devuelve las que siguen activas. */
+export function updateExplosions(explosions: Explosion[], dt: number): Explosion[] {
+  for (const explosion of explosions) explosion.elapsed += dt;
+  return explosions.filter((explosion) => explosion.elapsed < EXPLOSION_DURATION);
 }

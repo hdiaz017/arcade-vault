@@ -32,6 +32,8 @@ export const LINE_SCORES = [0, 100, 300, 500, 800] as const; // por líneas de g
 export const SOFT_DROP_POINTS = 1; // por fila
 export const HARD_DROP_POINTS = 2; // por fila
 
+export const LINES_LABEL = "Líneas"; // dato extra del HUD
+
 // Niveles y velocidad de caída
 export const LINES_PER_LEVEL = 10;
 export const START_DROP_INTERVAL_MS = 1000;

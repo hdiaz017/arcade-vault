@@ -1,4 +1,4 @@
-// Motor de Tetris: estado y reglas de una partida.
+// Motor de Tetris: estado, reglas y bucle de una partida.
 // No depende de React ni guarda estado a nivel de módulo.
 
 import {
@@ -14,17 +14,24 @@ import {
 } from "./board";
 import {
   DROP_INTERVAL_STEP_MS,
+  H,
   HARD_DROP_POINTS,
   LINE_SCORES,
+  LINES_LABEL,
   LINES_PER_LEVEL,
+  MAX_DT_MS,
   MIN_DROP_INTERVAL_MS,
   SOFT_DROP_POINTS,
   START_DROP_INTERVAL_MS,
+  W,
 } from "./constants";
+import { draw } from "./draw";
+import { createKeyboard } from "@/lib/engine/keyboard";
+import type { CreateGame } from "@/lib/engine/types";
 
 type Phase = "playing" | "gameover";
 
-export type GameState = {
+type GameState = {
   phase: Phase;
   board: Board;
   current: Piece;
@@ -37,8 +44,11 @@ export type GameState = {
   outOfSpace: boolean; // terminó porque la pieza nueva no cabía
 };
 
+/** Pulsación pendiente de aplicar. */
+type KeyPress = { code: string; repeat: boolean };
+
 /** Partida nueva: pozo vacío, nivel 1 y las dos primeras piezas. */
-export function createState(): GameState {
+function createState(): GameState {
   return {
     phase: "playing",
     board: createBoard(),
@@ -111,7 +121,7 @@ function hardDrop(state: GameState) {
  * Aplica una pulsación (`event.code`). Mover y bajar admiten la autorrepetición
  * del sistema; rotar y soltar actúan una sola vez por pulsación.
  */
-export function applyKey(state: GameState, code: string, repeat: boolean) {
+function applyKey(state: GameState, code: string, repeat: boolean) {
   if (state.phase !== "playing") return;
   switch (code) {
     case "ArrowLeft":
@@ -137,10 +147,145 @@ export function applyKey(state: GameState, code: string, repeat: boolean) {
  * Avanza la gravedad `dt` milisegundos: como mucho una fila por llamada.
  * La pieza apoyada se fija en el ciclo en el que ya no puede bajar.
  */
-export function applyGravity(state: GameState, dt: number) {
+function applyGravity(state: GameState, dt: number) {
   if (state.phase !== "playing") return;
   state.dropAccum += dt;
   if (state.dropAccum < state.dropInterval) return;
   state.dropAccum = 0;
   if (!tryMove(state, 0, 1)) lockPiece(state);
 }
+
+/** Avanza la partida: primero las pulsaciones, en orden de llegada, y luego la gravedad. */
+function update(state: GameState, queue: KeyPress[], dt: number) {
+  // `splice` vacía la cola a la vez que la entrega.
+  for (const { code, repeat } of queue.splice(0)) applyKey(state, code, repeat);
+  applyGravity(state, dt);
+}
+
+/**
+ * Crea una partida sobre `canvas` y la pone en marcha.
+ * Quien la crea debe llamar a `destroy` cuando deje de usarla.
+ */
+export const createTetrisGame: CreateGame = (canvas, callbacks) => {
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("No se pudo obtener el contexto 2D del canvas");
+  const ctx: CanvasRenderingContext2D = context;
+
+  // Resolución lógica; el tamaño en pantalla lo decide el CSS.
+  canvas.width = W;
+  canvas.height = H;
+
+  let state = createState();
+  let paused = false;
+  let destroyed = false;
+  let frame = 0;
+  let lastTime: number | null = null;
+  let reported: { score: number; lines: number; level: number } | null = null;
+  let gameOverReported = false;
+  const queue: KeyPress[] = [];
+
+  const keys = createKeyboard(
+    () => !paused && state.phase === "playing",
+    (code, repeat) => queue.push({ code, repeat }),
+  );
+
+  /** Olvida lo pulsado: nada de antes debe mover la pieza después. */
+  function clearInput() {
+    queue.length = 0;
+    keys.clear();
+  }
+
+  const listeners = new AbortController();
+  window.addEventListener("blur", clearInput, { signal: listeners.signal });
+
+  /** Avisa a quien usa el motor solo de lo que ha cambiado. */
+  function notify() {
+    const { score, lines, level, phase } = state;
+    if (reported?.score !== score || reported.lines !== lines || reported.level !== level) {
+      reported = { score, lines, level };
+      callbacks.onChange({
+        score,
+        level,
+        lives: null,
+        extra: { label: LINES_LABEL, value: String(lines) },
+      });
+    }
+    if (phase === "gameover" && !gameOverReported) {
+      gameOverReported = true;
+      callbacks.onGameOver(score);
+    }
+  }
+
+  function loop(time: number) {
+    // Se pide antes de avisar: así `destroy` desde un callback detiene el bucle.
+    frame = requestAnimationFrame(loop);
+    const dt = lastTime === null ? 0 : Math.min(time - lastTime, MAX_DT_MS);
+    lastTime = time;
+    update(state, queue, dt);
+    if (state.phase === "gameover") {
+      finish();
+      return;
+    }
+    draw(ctx, state);
+    notify();
+  }
+
+  function stop() {
+    cancelAnimationFrame(frame);
+  }
+
+  function start() {
+    stop();
+    lastTime = null; // el tiempo detenido no cuenta
+    frame = requestAnimationFrame(loop);
+  }
+
+  /** Fin de partida, por "FIN" o por falta de espacio: queda el último frame. */
+  function finish() {
+    state.phase = "gameover";
+    paused = false;
+    stop();
+    clearInput();
+    draw(ctx, state);
+    notify();
+  }
+
+  function setPaused(value: boolean) {
+    if (destroyed || value === paused || state.phase === "gameover") return;
+    paused = value;
+    clearInput();
+    if (paused) stop();
+    else start();
+  }
+
+  function end() {
+    if (destroyed || state.phase === "gameover") return;
+    finish();
+  }
+
+  function restart() {
+    if (destroyed) return;
+    state = createState();
+    paused = false;
+    reported = null;
+    gameOverReported = false;
+    clearInput();
+    draw(ctx, state);
+    start();
+    notify();
+  }
+
+  function destroy() {
+    destroyed = true;
+    stop();
+    listeners.abort();
+    keys.destroy();
+    queue.length = 0;
+  }
+
+  draw(ctx, state);
+  start();
+  notify();
+
+  return { setPaused, end, restart, destroy };
+};

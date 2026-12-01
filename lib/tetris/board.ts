@@ -52,3 +52,28 @@ export function tryRotate(board: Board, piece: Piece) {
   piece.shape = rotated;
   piece.x += kick;
 }
+
+/** Fija en el tablero los bloques de una pieza que cabe donde está. */
+export function lockIntoBoard(board: Board, piece: Piece) {
+  piece.shape.forEach((row, r) =>
+    row.forEach((cell, c) => {
+      if (cell) board[piece.y + r][piece.x + c] = cell;
+    }),
+  );
+}
+
+/** Quita las filas completas, baja las superiores y devuelve cuántas quitó. */
+export function clearLines(board: Board): number {
+  const kept = board.filter((row) => row.some((cell) => cell === 0));
+  const cleared = ROWS - kept.length;
+  // Se modifica el mismo tablero: entran tantas filas vacías arriba como se quitaron.
+  board.splice(0, ROWS, ...Array.from({ length: cleared }, emptyRow), ...kept);
+  return cleared;
+}
+
+/** Fila en la que quedaría la pieza si cayera en línea recta (la pieza fantasma). */
+export function ghostY(board: Board, piece: Piece): number {
+  let y = piece.y;
+  while (!collides(board, piece.shape, piece.x, y + 1)) y++;
+  return y;
+}

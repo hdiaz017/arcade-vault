@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
-import { createAsteroidsGame } from "@/lib/asteroids/engine";
-import type { GameCallbacks, GameHandle } from "@/lib/engine/types";
+import type { CreateGame, GameCallbacks, GameHandle } from "@/lib/engine/types";
 
 type Callbacks = GameCallbacks & {
   /** Se ha creado un motor: lo que quede de la partida anterior ya no vale. */
@@ -8,12 +7,17 @@ type Callbacks = GameCallbacks & {
 };
 
 type Props = Callbacks & {
+  /** Motor del juego: una función estable; si cambia, la partida se reinicia. */
+  createGame: CreateGame;
+  title: string;
   /** Aquí queda la partida en curso para que el reproductor la controle. */
   gameRef: RefObject<GameHandle | null>;
 };
 
 /** Monta el canvas, crea el motor al mostrarse y lo destruye al ocultarse. */
-export default function AsteroidsCanvas({
+export default function GameCanvas({
+  createGame,
+  title,
   gameRef,
   onCreate,
   onChange,
@@ -30,7 +34,7 @@ export default function AsteroidsCanvas({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const game = createAsteroidsGame(canvas, {
+    const game = createGame(canvas, {
       onChange: (snapshot) => callbacksRef.current.onChange(snapshot),
       onGameOver: (finalScore) => callbacksRef.current.onGameOver(finalScore),
     });
@@ -40,7 +44,7 @@ export default function AsteroidsCanvas({
       game.destroy();
       gameRef.current = null;
     };
-  }, [gameRef]);
+  }, [createGame, gameRef]);
 
-  return <canvas ref={canvasRef} className="game-canvas" aria-label="Partida de Asteroids" />;
+  return <canvas ref={canvasRef} className="game-canvas" aria-label={`Partida de ${title}`} />;
 }

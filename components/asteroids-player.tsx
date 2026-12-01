@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import AsteroidsCanvas from "@/components/asteroids-canvas";
 import CrtFrame, { CrtPause } from "@/components/crt-frame";
+import GameCanvas from "@/components/game-canvas";
 import GameOverModal from "@/components/game-over-modal";
 import Hud from "@/components/player-hud";
 import { START_LIVES } from "@/lib/asteroids/constants";
+import { createAsteroidsGame } from "@/lib/asteroids/engine";
 import { isTextField } from "@/lib/engine/keyboard";
 import type { GameHandle, GameSnapshot } from "@/lib/engine/types";
 import { saveScore } from "@/lib/scores/queries";
@@ -142,7 +143,9 @@ export default function AsteroidsPlayer({ gameId, title }: Props) {
       />
       <CrtFrame title={title}>
         {playable && (
-          <AsteroidsCanvas
+          <GameCanvas
+            createGame={createAsteroidsGame}
+            title={title}
             gameRef={gameRef}
             onCreate={resetMatchState}
             onChange={setSnapshot}

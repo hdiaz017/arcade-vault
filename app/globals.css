@@ -407,120 +407,6 @@ a { color: inherit; text-decoration: none; }
 /* ===== Cover art generators (pure CSS) ===== */
 .cover-bg { position: absolute; inset: 0; }
 
-.cover-bricks { background:
-  repeating-linear-gradient(90deg, #ff006e 0 32px, #ffae00 32px 64px, #00f5ff 64px 96px, #00ff88 96px 128px) 0 0/100% 32px,
-  #15151f; }
-.cover-bricks::after {
-  content: ""; position: absolute; inset: 0;
-  background: repeating-linear-gradient(0deg, transparent 0 32px, rgba(0,0,0,0.4) 32px 33px);
-}
-
-.cover-tetro { background: radial-gradient(circle at 50% 100%, #2a004a, #0a0a18); }
-.cover-tetro::after {
-  content: "";
-  position: absolute;
-  inset: 20% 30% 0 30%;
-  background:
-    linear-gradient(#00f5ff,#00f5ff) 0 0/25% 33%,
-    linear-gradient(#ff006e,#ff006e) 25% 0/25% 33%,
-    linear-gradient(#f5ff00,#f5ff00) 50% 33%/25% 33%,
-    linear-gradient(#00ff88,#00ff88) 25% 66%/25% 33%,
-    linear-gradient(#ff7700,#ff7700) 50% 66%/25% 33%,
-    linear-gradient(#aa00ff,#aa00ff) 75% 33%/25% 33%;
-  background-repeat: no-repeat;
-  filter: drop-shadow(0 0 8px rgba(0,245,255,0.4));
-  image-rendering: pixelated;
-}
-
-.cover-snake { background: linear-gradient(135deg,#003a2a,#0a0a18); }
-.cover-snake::after {
-  content: "";
-  position: absolute; inset: 0;
-  background-image:
-    radial-gradient(circle at 70% 50%, var(--magenta) 0 6px, transparent 7px),
-    linear-gradient(90deg, var(--green) 0 40px, transparent 40px) 20% 50% / 200px 12px no-repeat,
-    linear-gradient(90deg, var(--green) 0 12px, transparent 12px) calc(20% + 40px) calc(50% - 12px)/12px 12px no-repeat,
-    linear-gradient(90deg, var(--green) 0 12px, transparent 12px) calc(20% + 28px) calc(50% - 12px)/12px 12px no-repeat;
-  filter: drop-shadow(0 0 6px rgba(0,255,136,0.6));
-}
-
-.cover-glot { background: radial-gradient(circle at 50% 50%, #1a002a, #0a0a18); }
-.cover-glot::after {
-  content: "";
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(circle at 30% 50%, var(--yellow) 0 38px, transparent 39px),
-    radial-gradient(circle at 30% 50%, transparent 0 0, transparent 28px),
-    radial-gradient(circle at 70% 50%, var(--magenta) 0 6px, transparent 7px),
-    radial-gradient(circle at 82% 50%, var(--cyan) 0 6px, transparent 7px);
-  clip-path: polygon(0 0, 30% 0, 30% 50%, 100% 30%, 100% 70%, 30% 50%, 30% 100%, 0 100%);
-  filter: drop-shadow(0 0 8px rgba(245,255,0,0.5));
-}
-.cover-glot::before {
-  content: "•••";
-  position: absolute; left: 55%; top: 47%;
-  color: var(--cyan); letter-spacing: 6px; font-size: 18px;
-  text-shadow: 0 0 6px var(--cyan);
-}
-
-.cover-invaders { background: linear-gradient(180deg,#001a3a,#0a0a18); }
-.cover-invaders::after {
-  content: "";
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(circle at 20% 30%, var(--green) 0 5px, transparent 6px),
-    radial-gradient(circle at 40% 30%, var(--green) 0 5px, transparent 6px),
-    radial-gradient(circle at 60% 30%, var(--green) 0 5px, transparent 6px),
-    radial-gradient(circle at 80% 30%, var(--green) 0 5px, transparent 6px),
-    radial-gradient(circle at 20% 50%, var(--magenta) 0 5px, transparent 6px),
-    radial-gradient(circle at 40% 50%, var(--magenta) 0 5px, transparent 6px),
-    radial-gradient(circle at 60% 50%, var(--magenta) 0 5px, transparent 6px),
-    radial-gradient(circle at 80% 50%, var(--magenta) 0 5px, transparent 6px),
-    radial-gradient(circle at 50% 80%, var(--cyan) 0 8px, transparent 9px);
-  filter: drop-shadow(0 0 6px rgba(0,255,136,0.6));
-}
-
-.cover-rocas { background: radial-gradient(circle at 50% 50%, #0a0a30, #000); }
-.cover-rocas::after {
-  content: "";
-  position: absolute; inset: 0;
-  background:
-    radial-gradient(circle at 22% 30%, #888 0 18px, transparent 19px),
-    radial-gradient(circle at 75% 60%, #aaa 0 26px, transparent 27px),
-    radial-gradient(circle at 50% 80%, #777 0 14px, transparent 15px),
-    radial-gradient(circle at 88% 22%, var(--cyan) 0 2px, transparent 3px),
-    radial-gradient(circle at 12% 70%, var(--cyan) 0 2px, transparent 3px),
-    radial-gradient(circle at 60% 20%, var(--cyan) 0 2px, transparent 3px);
-}
-.cover-rocas::before {
-  content: "▲";
-  position: absolute; left: 48%; top: 44%;
-  color: var(--yellow); font-size: 22px;
-  text-shadow: 0 0 8px var(--yellow);
-}
-
-.cover-rana { background: linear-gradient(180deg,#001f2a,#0a0a18); }
-.cover-rana::after {
-  content: "";
-  position: absolute; inset: 0;
-  background:
-    repeating-linear-gradient(0deg, rgba(0,245,255,0.18) 0 20px, transparent 20px 40px),
-    radial-gradient(circle at 50% 55%, var(--green) 0 14px, transparent 15px);
-  filter: drop-shadow(0 0 8px rgba(0,255,136,0.5));
-}
-
-.cover-duelo { background: #0a0a18; }
-.cover-duelo::after {
-  content: "";
-  position: absolute; inset: 0;
-  background:
-    repeating-linear-gradient(0deg, var(--ink) 0 10px, transparent 10px 20px) 50% 0/2px 100% no-repeat,
-    linear-gradient(var(--cyan), var(--cyan)) 6% 35%/6px 30% no-repeat,
-    linear-gradient(var(--magenta), var(--magenta)) 88% 35%/6px 30% no-repeat,
-    radial-gradient(circle at 60% 60%, var(--yellow) 0 5px, transparent 6px);
-  filter: drop-shadow(0 0 6px rgba(0,245,255,0.4));
-}
-
 /* Escena vectorial con las mismas formas y colores que dibuja el juego.
    Lo importante queda centrado: las portadas recortan a 4:3, 16:10 y 1:1. */
 .cover-asteroids { background: #000 url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'><path d='M278 52 L312 66 L327 98 L309 112 L320 140 L283 152 L252 138 L231 108 L243 72 Z'/><path d='M296 196 L322 205 L327 229 L308 247 L284 240 L272 222 L281 204 Z'/><path d='M93 62 L108 68 L110 84 L97 95 L81 86 L82 70 Z'/><path d='M166 226 L200 238 L214 270 L194 304 L154 310 L130 284 L136 244 Z'/><g transform='translate(168 184) rotate(-34) scale(1.8)' stroke-width='1.4'><path d='M20 0 L-12 -9 L-7 0 L-12 9 Z'/><path d='M-8 -4 L-21 0 L-8 4' stroke='rgb(255,130,0)'/></g><g fill='white' stroke='none'><circle cx='207' cy='158' r='3.5'/><circle cx='229' cy='143' r='3.5'/></g><path d='M342 40 l9 -7 M350 62 l11 1 M214 58 l-8 -8' stroke-width='1.5' opacity='0.6'/><g stroke='cyan'><path d='M112 124 L132 144 L112 164 L92 144 Z'/><text x='112' y='145' fill='cyan' stroke='none' font-family='monospace' font-weight='bold' font-size='15' text-anchor='middle' dominant-baseline='central'>3x</text></g></svg>") center / cover no-repeat; }
@@ -566,6 +452,10 @@ a { color: inherit; text-decoration: none; }
     repeating-linear-gradient(90deg, #22222e 0 1px, transparent 1px 10%),
     repeating-linear-gradient(180deg, #22222e 0 1px, transparent 1px 7.143%);
 }
+
+/* Escena con los colores de los sprites: la bola sale de la pala y abre un hueco
+   en el muro. Cada <g> es un bloque con su bisel (borde, cara, luz y sombra). */
+.cover-arkanoid { background: #000 url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><defs><g id='r'><path fill='%235b0b22' d='M0 0h34v13H0z'/><path fill='%23c02a3e' d='M1 1h32v11H1z'/><path fill='%23ef7b8b' d='M2 1h30v3H2z'/><path fill='%23820d30' d='M2 9h30v3H2z'/></g><g id='y'><path fill='%23573114' d='M0 0h34v13H0z'/><path fill='%23d9bd4c' d='M1 1h32v11H1z'/><path fill='%23eedd9b' d='M2 1h30v3H2z'/><path fill='%23aa7d1d' d='M2 9h30v3H2z'/></g><g id='c'><path fill='%2315514a' d='M0 0h34v13H0z'/><path fill='%234fc99c' d='M1 1h32v11H1z'/><path fill='%23b8f4dc' d='M2 1h30v3H2z'/><path fill='%23109384' d='M2 9h30v3H2z'/></g><g id='m'><path fill='%23360d59' d='M0 0h34v13H0z'/><path fill='%23632ff4' d='M1 1h32v11H1z'/><path fill='%23916afb' d='M2 1h30v3H2z'/><path fill='%235c21a3' d='M2 9h30v3H2z'/></g><g id='h'><path fill='%23531313' d='M0 0h34v13H0z'/><path fill='%23fc7d1c' d='M1 1h32v11H1z'/><path fill='%23f7aa73' d='M2 1h30v3H2z'/><path fill='%23d23819' d='M2 9h30v3H2z'/></g><g id='g'><path fill='%23133481' d='M0 0h34v13H0z'/><path fill='%2344aaf3' d='M1 1h32v11H1z'/><path fill='%23b9d2f9' d='M2 1h30v3H2z'/><path fill='%233870f5' d='M2 9h30v3H2z'/></g></defs><use href='%23r' x='64' y='46'/><use href='%23r' x='98' y='46'/><use href='%23r' x='132' y='46'/><use href='%23r' x='166' y='46'/><use href='%23r' x='200' y='46'/><use href='%23r' x='234' y='46'/><use href='%23r' x='268' y='46'/><use href='%23r' x='302' y='46'/><use href='%23y' x='64' y='59'/><use href='%23y' x='98' y='59'/><use href='%23y' x='132' y='59'/><use href='%23y' x='166' y='59'/><use href='%23y' x='200' y='59'/><use href='%23y' x='234' y='59'/><use href='%23y' x='268' y='59'/><use href='%23y' x='302' y='59'/><use href='%23c' x='64' y='72'/><use href='%23c' x='98' y='72'/><use href='%23c' x='132' y='72'/><use href='%23c' x='166' y='72'/><use href='%23c' x='200' y='72'/><use href='%23c' x='234' y='72'/><use href='%23c' x='268' y='72'/><use href='%23c' x='302' y='72'/><use href='%23m' x='64' y='85'/><use href='%23m' x='98' y='85'/><use href='%23m' x='132' y='85'/><use href='%23m' x='166' y='85'/><use href='%23m' x='200' y='85'/><use href='%23m' x='268' y='85'/><use href='%23m' x='302' y='85'/><use href='%23h' x='64' y='98'/><use href='%23h' x='98' y='98'/><use href='%23h' x='132' y='98'/><use href='%23h' x='268' y='98'/><use href='%23h' x='302' y='98'/><use href='%23g' x='64' y='111'/><use href='%23g' x='98' y='111'/><use href='%23g' x='166' y='111'/><use href='%23g' x='302' y='111'/><path fill='%23916afb' d='M236 86h5v3h-5zM246 85h4v4h-4zM257 87h6v3h-6zM240 93h7v4h-7zM252 94h4v3h-4zM262 92h3v5h-3z'/><path fill='%23632ff4' d='M233 91h4v3h-4zM250 90h5v3h-5zM235 100h3v3h-3zM258 99h4v4h-4zM245 104h3v3h-3z'/><g fill='%23f6f2f2'><path opacity='0.18' d='M180 220h5v5h-5z'/><path opacity='0.3' d='M195 197h6v6h-6z'/><path opacity='0.45' d='M210 173h7v7h-7z'/></g><circle cx='232' cy='146' r='8' fill='%23babac5' stroke='%239291a5' stroke-width='1.5'/><circle cx='229.5' cy='143.5' r='3.5' fill='%23f6f2f2'/><rect x='132' y='240' width='88' height='14' rx='6' fill='%23babac5'/><path fill='%23f6f2f2' d='M138 241h76v4h-76z'/><path fill='%23af2a44' d='M138 240h-1q-5 1-5 7t5 7h5v-14zM214 240h1q5 1 5 7t-5 7h-5v-14z'/><path fill='%23ff4545' d='M135 243h3v4h-3zM214 243h3v4h-3z'/><path fill='%23781d2f' d='M153 240h4v14h-4zM195 240h4v14h-4z'/></svg>") center / cover no-repeat; }
 
 /* ===== detail screen ===== */
 .av-detail {
@@ -738,50 +628,6 @@ a { color: inherit; text-decoration: none; }
 
 /* juego real: el canvas de 800×600 escala al tamaño de la pantalla */
 .game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
-
-/* fake in-screen game */
-.game-arena {
-  position: absolute; inset: 0;
-  display: flex; align-items: center; justify-content: center;
-  background:
-    radial-gradient(circle at 50% 50%, #0a0030 0%, #000 70%),
-    #000;
-}
-.game-arena .grid-floor {
-  position: absolute; inset: 50% 0 0 0;
-  background:
-    linear-gradient(to right, rgba(0,245,255,0.4) 1px, transparent 1px) 0 0/40px 40px,
-    linear-gradient(to bottom, rgba(0,245,255,0.4) 1px, transparent 1px) 0 0/40px 40px;
-  transform: perspective(300px) rotateX(70deg);
-  transform-origin: top;
-  animation: gridscroll 4s linear infinite;
-  opacity: 0.7;
-}
-.game-arena .player-ship {
-  position: absolute;
-  bottom: 14%;
-  left: 50%;
-  width: 0; height: 0;
-  border-left: 14px solid transparent;
-  border-right: 14px solid transparent;
-  border-bottom: 22px solid var(--cyan);
-  filter: drop-shadow(0 0 8px var(--cyan));
-  transform: translateX(-50%);
-  animation: bob 2s ease-in-out infinite;
-}
-@keyframes bob { 50% { transform: translateX(-50%) translateY(-6px); } }
-.game-arena .enemy {
-  position: absolute;
-  width: 12px; height: 12px;
-  background: var(--magenta);
-  box-shadow: 0 0 8px var(--magenta);
-}
-.game-arena .e1 { top: 18%; left: 22%; animation: drift 3s ease-in-out infinite; }
-.game-arena .e2 { top: 26%; left: 70%; animation: drift 3.2s ease-in-out infinite reverse; }
-.game-arena .e3 { top: 14%; left: 50%; background: var(--yellow); box-shadow: 0 0 8px var(--yellow); animation: drift 2.8s ease-in-out infinite; }
-@keyframes drift {
-  50% { transform: translate(20px, 10px); }
-}
 
 /* game over modal */
 .modal-bd {
@@ -1132,9 +978,8 @@ a { color: inherit; text-decoration: none; }
 .feature-card .ft-title { font-size: 12px; letter-spacing: 0.1em; color: currentColor; text-shadow: 0 0 8px currentColor; }
 .feature-card .ft-desc { color: var(--ink-dim); font-size: 13px; line-height: 1.6; }
 
-.mini-rail { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-@media (max-width: 1100px) { .mini-rail { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 600px) { .mini-rail { grid-template-columns: repeat(2, 1fr); } }
+/* Centrado: el catálogo puede tener pocos juegos. */
+.mini-rail { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 200px)); justify-content: center; gap: 16px; }
 .mini-card { background: var(--bg-2); border: 1px solid var(--line); cursor: pointer; transition: transform 180ms ease, border-color 180ms; }
 .mini-card:hover { transform: translateY(-4px); border-color: var(--cyan); }
 .mini-cover { position: relative; aspect-ratio: 1 / 1; overflow: hidden; }

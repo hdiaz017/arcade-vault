@@ -119,7 +119,7 @@ Define con el usuario objetivo, reglas, controles, puntuación, niveles y vidas,
 Es la Fase 2 de `/spec`: no te la saltes. Usa `AskUserQuestion` en bloques de 3 a 4, con tu recomendación primero. Pregunta solo lo que no se pueda deducir. Además de las categorías de `/spec`, repasa siempre estos temas:
 
 1. **Identidad:** `id`, título, categoría (`ARCADE`, `PUZZLE`, `SHOOTER`, `VERSUS`) y color.
-2. **Catálogo:** entrada nueva al final (como `asteroids`) o convertir en real una demo equivalente, por ejemplo Tetris ↔ `caida` o Arkanoid ↔ `bloque-buster`.
+2. **Catálogo:** ficha nueva al final de `lib/games.ts`; se muestra cuando la migración registra el juego en la tabla `games`.
 3. **HUD:** puntuación y nivel, si hay vidas y si hace falta un dato extra.
 4. **Controles:** teclas o ratón, tecla de pausa y comportamiento en táctil.
 5. **Fidelidad:** qué mecánicas, menús o elementos del original entran y cuáles quedan fuera; aspecto original o rediseño.

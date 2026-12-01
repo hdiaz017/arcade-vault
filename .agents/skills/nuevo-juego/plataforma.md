@@ -23,7 +23,7 @@ En su origen, la integración está atada a Asteroids: `AsteroidsPlayer`, `Aster
 | `components/game-canvas.tsx`  | `components/asteroids-canvas.tsx`             | Recibe `createGame` y el título para el `aria-label`                                     |
 | `components/game-player.tsx`  | `components/asteroids-player.tsx`             | Toma motor y datos por `gameId`; conserva guardado con `saveScore`, pausa y aviso táctil |
 | `components/player-hud.tsx`   | Actual                                        | `lives: number \| null` (`null` oculta el bloque) y estadística extra opcional            |
-| `app/juegos/[id]/jugar/page.tsx` | Actual                                     | Si hay motor registrado, `<GamePlayer key={game.id} …/>`; si no, `PlayerClient`          |
+| `app/juegos/[id]/jugar/page.tsx` | Actual                                     | Monta `<GamePlayer key={game.id} …/>`; un id fuera del catálogo responde 404            |
 | `app/juegos/[id]/page.tsx`    | Actual                                        | La etiqueta de controles sale de `meta.ts`; sin dato, `TECLADO / TÁCTIL`                 |
 | `app/globals.css`             | `.game-canvas`                                | `object-fit: contain`, para juegos que no sean 4:3                                       |
 
@@ -64,7 +64,7 @@ export type PlayableMeta = {
 };
 ```
 
-**Criterio obligatorio del refactor:** ASTEROIDS cumple los criterios de los SPEC 05 y 06 igual que antes, y los juegos demo no cambian. El spec lo incluye en sus criterios de aceptación.
+**Criterio obligatorio del refactor:** ASTEROIDS cumple los criterios de los SPEC 05 y 06 igual que antes. El spec lo incluye en sus criterios de aceptación.
 
 ---
 
@@ -76,7 +76,7 @@ export type PlayableMeta = {
 | `lib/<id>/entities.ts`      | Objetos del juego (si los hay)                                               |
 | `lib/<id>/engine.ts`        | Estado, `update`, `draw`, bucle y `create<Juego>Game(canvas, callbacks)`     |
 | `lib/<id>/…`                | Utilidades o entrada propias (ratón), solo si hacen falta                    |
-| `lib/games.ts`              | Entrada `Game` al final de `GAMES` (o la demo que pasa a ser real)           |
+| `lib/games.ts`              | Ficha `Game` al final de `GAMES`                                             |
 | `app/globals.css`           | `.cover-<id>` si es entrada nueva                                            |
 | `lib/engine/meta.ts`        | Alta del juego                                                               |
 | `lib/engine/registry.ts`    | Alta del motor                                                               |
@@ -84,7 +84,8 @@ export type PlayableMeta = {
 | `supabase/migrations/…`     | Registro en la tabla `games` (ver `supabase.md`)                             |
 
 - El `id` es un slug en minúsculas. Es el mismo en catálogo, ruta, carpeta, `meta.ts`, `registry.ts` y tabla `games`. No uses `engine`, `scores` ni `supabase`: ya son carpetas de `lib/`.
-- Entrada nueva al final: no cambia los destacados del Home (`GAMES.slice(0, 6)`) ni la pestaña inicial del Salón.
+- El catálogo visible lo arma `lib/catalog.ts`: juegos de la tabla `games`, en orden de alta, que tengan ficha y motor. Sin la fila en la base, el juego no aparece (la caché tarda alrededor de un minuto en renovarse).
+- El Home muestra los 6 primeros del catálogo. Ya no hay juegos demo.
 - `best` y `plays` del catálogo son valores de muestra; solo el ranking es real.
 - No se crea otra abstracción mientras un juego no la necesite.
 

@@ -2,6 +2,7 @@
 
 import type { PlayableId } from "./meta";
 import type { CreateGame } from "./types";
+import { createArkanoidGame } from "@/lib/arkanoid/engine";
 import { createAsteroidsGame } from "@/lib/asteroids/engine";
 import { createTetrisGame } from "@/lib/tetris/engine";
 
@@ -9,9 +10,10 @@ import { createTetrisGame } from "@/lib/tetris/engine";
 const FACTORIES: Record<PlayableId, CreateGame> = {
   asteroids: createAsteroidsGame,
   tetris: createTetrisGame,
+  arkanoid: createArkanoidGame,
 };
 
-/** Motor de un juego jugable; `undefined` si el juego solo tiene demo. */
+/** Motor de un juego; `undefined` si no tiene. */
 export function getGameFactory(id: string): CreateGame | undefined {
   return Object.hasOwn(FACTORIES, id) ? FACTORIES[id as PlayableId] : undefined;
 }

@@ -2,12 +2,12 @@ export type GameCategory = "ARCADE" | "PUZZLE" | "SHOOTER" | "VERSUS";
 export type GameColor = "cyan" | "magenta" | "yellow" | "green";
 
 export type Game = {
-  id: string; // slug, ej. "bloque-buster"
-  title: string; // ej. "BLOQUE BUSTER"
+  id: string; // slug, ej. "asteroids"
+  title: string; // ej. "ASTEROIDS"
   short: string; // descripción de la tarjeta
   long: string; // descripción del detalle
   cat: GameCategory;
-  cover: string; // clase CSS existente, ej. "cover-bricks"
+  cover: string; // clase CSS existente, ej. "cover-asteroids"
   color: GameColor; // color del botón JUGAR
   best: number;
   plays: string; // ya formateado, ej. "12.4K"

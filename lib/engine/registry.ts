@@ -2,6 +2,7 @@
 
 import type { PlayableId } from "./meta";
 import type { CreateGame } from "./types";
+import { createArkanoidGame } from "@/lib/arkanoid/engine";
 import { createAsteroidsGame } from "@/lib/asteroids/engine";
 import { createTetrisGame } from "@/lib/tetris/engine";
 
@@ -9,6 +10,7 @@ import { createTetrisGame } from "@/lib/tetris/engine";
 const FACTORIES: Record<PlayableId, CreateGame> = {
   asteroids: createAsteroidsGame,
   tetris: createTetrisGame,
+  arkanoid: createArkanoidGame,
 };
 
 /** Motor de un juego; `undefined` si no tiene. */

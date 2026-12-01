@@ -5,17 +5,14 @@ import CrtFrame, { CrtPause } from "@/components/crt-frame";
 import GameCanvas from "@/components/game-canvas";
 import GameOverModal from "@/components/game-over-modal";
 import Hud from "@/components/player-hud";
-import { START_LIVES } from "@/lib/asteroids/constants";
-import { createAsteroidsGame } from "@/lib/asteroids/engine";
 import { isTextField } from "@/lib/engine/keyboard";
-import type { GameHandle, GameSnapshot } from "@/lib/engine/types";
+import { getPlayableMeta } from "@/lib/engine/meta";
+import { getGameFactory } from "@/lib/engine/registry";
+import type { GameHandle } from "@/lib/engine/types";
 import { saveScore } from "@/lib/scores/queries";
 import { canSaveScore } from "@/lib/scores/rules";
 import { useSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/client";
-
-// Lo que muestra el HUD hasta que el motor envía sus datos.
-const INITIAL_SNAPSHOT: GameSnapshot = { score: 0, lives: START_LIVES, level: 1 };
 
 type Props = { gameId: string; title: string };
 
@@ -34,21 +31,27 @@ const isTouchDevice = () => window.matchMedia(TOUCH_QUERY).matches;
 // En el servidor no se sabe: hasta saberlo no se crea ninguna partida.
 const unknownDevice = () => null;
 
-// Un botón con el foco se volvería a activar al disparar con Espacio.
+// Un botón con el foco se volvería a activar al pulsar Espacio durante la partida.
 function releaseFocus() {
   if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 }
 
-export default function AsteroidsPlayer({ gameId, title }: Props) {
+/** Reproductor de un juego real. Quien lo usa debe darle `key={gameId}`. */
+export default function GamePlayer({ gameId, title }: Props) {
+  const meta = getPlayableMeta(gameId);
+  const createGame = getGameFactory(gameId);
+  if (!meta || !createGame) throw new Error(`El juego "${gameId}" no es jugable`);
+
   const user = useSession();
   const touch = useSyncExternalStore<boolean | null>(
     subscribeTouch,
     isTouchDevice,
     unknownDevice,
   );
-  const playable = touch === false;
+  const needsTouchNotice = meta.needsKeyboard && touch === true;
+  const playable = !meta.needsKeyboard || touch === false;
   const gameRef = useRef<GameHandle | null>(null);
-  const [snapshot, setSnapshot] = useState(INITIAL_SNAPSHOT);
+  const [snapshot, setSnapshot] = useState(meta.initial);
   const [paused, setPaused] = useState(false);
   const [finalScore, setFinalScore] = useState<number | null>(null);
   const [nameEdit, setNameEdit] = useState<string | null>(null);
@@ -90,7 +93,7 @@ export default function AsteroidsPlayer({ gameId, title }: Props) {
     if (playable && !over) setPaused((p) => !p);
   };
 
-  // El motor responde con `onGameOver`, igual que al perder la última vida.
+  // El motor responde con `onGameOver`, igual que cuando la partida termina sola.
   const end = () => {
     releaseFocus();
     gameRef.current?.end();
@@ -144,7 +147,7 @@ export default function AsteroidsPlayer({ gameId, title }: Props) {
       <CrtFrame title={title}>
         {playable && (
           <GameCanvas
-            createGame={createAsteroidsGame}
+            createGame={createGame}
             title={title}
             gameRef={gameRef}
             onCreate={resetMatchState}
@@ -152,14 +155,14 @@ export default function AsteroidsPlayer({ gameId, title }: Props) {
             onGameOver={handleGameOver}
           />
         )}
-        {touch && (
+        {needsTouchNotice && (
           <div className="crt-content">
             <div className="pixel neon-yellow" style={{ fontSize: 16, lineHeight: 1.8, padding: 24 }}>
-              ESTE JUEGO NECESITA TECLADO
+              {meta.touchNotice}
             </div>
           </div>
         )}
-        {paused && !over && <CrtPause hint="PULSA REANUDAR O LA TECLA P" />}
+        {paused && !over && <CrtPause hint={meta.pauseHint} />}
       </CrtFrame>
       {finalScore !== null && (
         <GameOverModal

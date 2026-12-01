@@ -100,4 +100,15 @@ export const GAMES: Game[] = [
     best: 32500,
     plays: "1.2K",
   },
+  {
+    id: "tetris",
+    title: "TETRIS",
+    short: "Encaja piezas, limpia líneas y esquiva la tuerca.",
+    long: "Las piezas caen en un pozo de 10 por 20. Muévelas, gíralas y suéltalas para completar líneas: cuatro de golpe valen mucho más. Cada 10 líneas sube el nivel y la caída se acelera. Entre las piezas clásicas se cuela una tuerca con un hueco en el centro.",
+    cat: "PUZZLE",
+    cover: "cover-tetris",
+    color: "magenta",
+    best: 48200,
+    plays: "1.8K",
+  },
 ];

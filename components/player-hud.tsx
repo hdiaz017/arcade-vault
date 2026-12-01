@@ -1,10 +1,8 @@
 import Link from "next/link";
+import type { GameSnapshot } from "@/lib/engine/types";
 
-type Props = {
+type Props = GameSnapshot & {
   name: string;
-  score: number;
-  lives: number;
-  level: number;
   paused: boolean;
   gameId: string;
   onTogglePause: () => void;
@@ -12,7 +10,7 @@ type Props = {
 };
 
 export default function Hud(props: Props) {
-  const { name, score, lives, level, paused, gameId } = props;
+  const { name, score, lives, level, extra, paused, gameId } = props;
   return (
     <div className="player-hud">
       <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
@@ -24,10 +22,18 @@ export default function Hud(props: Props) {
           <div className="l">Puntuación</div>
           <div className="v">{score.toLocaleString("es-ES")}</div>
         </div>
-        <div className="hud-stat lives">
-          <div className="l">Vidas</div>
-          <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
-        </div>
+        {extra && (
+          <div className="hud-stat">
+            <div className="l">{extra.label}</div>
+            <div className="v">{extra.value}</div>
+          </div>
+        )}
+        {lives !== null && (
+          <div className="hud-stat lives">
+            <div className="l">Vidas</div>
+            <div className="v">{"♥ ".repeat(lives).trim() || "—"}</div>
+          </div>
+        )}
         <div className="hud-stat level">
           <div className="l">Nivel</div>
           <div className="v">{String(level).padStart(2, "0")}</div>

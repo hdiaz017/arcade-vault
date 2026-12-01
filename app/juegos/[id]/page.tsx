@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Leaderboard, { LeaderboardFallback } from "@/components/leaderboard";
 import { GAMES, getGame } from "@/lib/data";
+import { getPlayableMeta } from "@/lib/engine/meta";
 
 // Los ids del catálogo se prerenderizan; un id desconocido se resuelve en request y debe
 // responder 404 real, lo que exige leer `params` fuera de <Suspense>.
@@ -38,7 +39,7 @@ export default async function GameDetailPage({
           <div className="detail-tags">
             <span>{game.cat}</span>
             <span>1 JUGADOR</span>
-            <span>{game.id === "asteroids" ? "TECLADO" : "TECLADO / TÁCTIL"}</span>
+            <span>{getPlayableMeta(game.id)?.controls ?? "TECLADO / TÁCTIL"}</span>
             <span>RETRO 1985</span>
           </div>
           <h2 className="neon-cyan">{game.title}</h2>

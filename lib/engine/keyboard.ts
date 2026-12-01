@@ -26,8 +26,13 @@ export const isTextField = (target: EventTarget | null) =>
  * Empieza a escuchar el teclado.
  * `isCapturing` indica si la partida está en curso y sin pausa; solo entonces
  * se impide que las flechas y Espacio desplacen la página.
+ * `onKeyDown`, opcional, recibe en orden cada pulsación de la partida, incluidas
+ * las de la autorrepetición (`repeat`). Tampoco se llama sin `isCapturing`.
  */
-export function createKeyboard(isCapturing: () => boolean): Keyboard {
+export function createKeyboard(
+  isCapturing: () => boolean,
+  onKeyDown?: (code: string, repeat: boolean) => void,
+): Keyboard {
   const held = new Set<string>();
   const justPressed = new Set<string>();
   const listeners = new AbortController();
@@ -42,10 +47,12 @@ export function createKeyboard(isCapturing: () => boolean): Keyboard {
     "keydown",
     (event) => {
       if (isTextField(event.target)) return;
-      if (SCROLL_KEYS.has(event.code) && isCapturing()) event.preventDefault();
+      const capturing = isCapturing();
+      if (SCROLL_KEYS.has(event.code) && capturing) event.preventDefault();
       // La autorrepetición mantiene la tecla, pero no cuenta como otra pulsación.
       if (!held.has(event.code) && !event.repeat) justPressed.add(event.code);
       held.add(event.code);
+      if (capturing) onKeyDown?.(event.code, event.repeat);
     },
     { signal },
   );

@@ -3,10 +3,12 @@
 import type { PlayableId } from "./meta";
 import type { CreateGame } from "./types";
 import { createAsteroidsGame } from "@/lib/asteroids/engine";
+import { createTetrisGame } from "@/lib/tetris/engine";
 
 // El tipo obliga a tener los mismos ids que `meta.ts`: ni uno más ni uno menos.
 const FACTORIES: Record<PlayableId, CreateGame> = {
   asteroids: createAsteroidsGame,
+  tetris: createTetrisGame,
 };
 
 /** Motor de un juego jugable; `undefined` si el juego solo tiene demo. */

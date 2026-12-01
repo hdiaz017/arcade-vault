@@ -2,6 +2,7 @@
 
 import type { GameSnapshot } from "./types";
 import { START_LIVES } from "@/lib/asteroids/constants";
+import { LINES_LABEL } from "@/lib/tetris/constants";
 
 export type PlayableMeta = {
   controls: string; // etiqueta del Detalle
@@ -15,6 +16,13 @@ const META = {
   asteroids: {
     controls: "TECLADO",
     initial: { score: 0, level: 1, lives: START_LIVES },
+    pauseHint: "PULSA REANUDAR O LA TECLA P",
+    needsKeyboard: true,
+    touchNotice: "ESTE JUEGO NECESITA TECLADO",
+  },
+  tetris: {
+    controls: "TECLADO",
+    initial: { score: 0, level: 1, lives: null, extra: { label: LINES_LABEL, value: "0" } },
     pauseHint: "PULSA REANUDAR O LA TECLA P",
     needsKeyboard: true,
     touchNotice: "ESTE JUEGO NECESITA TECLADO",

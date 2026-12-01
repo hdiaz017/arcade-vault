@@ -11,7 +11,7 @@ const FACTORIES: Record<PlayableId, CreateGame> = {
   tetris: createTetrisGame,
 };
 
-/** Motor de un juego jugable; `undefined` si el juego solo tiene demo. */
+/** Motor de un juego; `undefined` si no tiene. */
 export function getGameFactory(id: string): CreateGame | undefined {
   return Object.hasOwn(FACTORIES, id) ? FACTORIES[id as PlayableId] : undefined;
 }

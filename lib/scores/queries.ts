@@ -13,6 +13,14 @@ export type QueryResult<T> = { ok: true; data: T } | { ok: false };
 
 export type BestMark = ScoreRow; // `rank` es la posición real en el ranking del juego
 
+export type RecentScore = {
+  id: number;
+  gameId: string;
+  name: string;
+  score: number;
+  date: string;
+};
+
 const TIMEOUT_MS = 10_000;
 const timeout = () => AbortSignal.timeout(TIMEOUT_MS);
 
@@ -71,6 +79,31 @@ export async function listTopScores(
     .abortSignal(timeout());
   if (error) return { ok: false };
   return { ok: true, data: data.map((row, i) => toScoreRow(row, i + 1)) };
+}
+
+export async function listRecentScores(
+  client: Client,
+  gameIds: string[],
+  limit: number,
+): Promise<QueryResult<RecentScore[]>> {
+  const { data, error } = await client
+    .from("scores")
+    .select(`id, game_id, ${SCORE_COLUMNS}`)
+    .in("game_id", gameIds)
+    .order("created_at", { ascending: false })
+    .limit(limit)
+    .abortSignal(timeout());
+  if (error) return { ok: false };
+  return {
+    ok: true,
+    data: data.map((row) => ({
+      id: row.id,
+      gameId: row.game_id,
+      name: row.player_name,
+      score: row.score,
+      date: formatDate(row.created_at),
+    })),
+  };
 }
 
 export async function getBestMark(

@@ -33,8 +33,8 @@ GUÍA: dos o tres párrafos. De dónde sale el juego (referencia o diseño propi
 
 **In:**
 
-- <Entrada nueva `<id>` al final de `GAMES` | La demo `<id>` pasa a ser un juego real.>
-- [SI es entrada nueva] Portada CSS `.cover-<id>`. [FIN SI]
+- Ficha nueva `<id>` al final de `GAMES`.
+- Portada CSS `.cover-<id>`.
 - <Jugabilidad: una viñeta por mecánica.>
 - <Resolución lógica, aspecto y colores.>
 - HUD de React (<datos>) alimentado por el motor.
@@ -104,7 +104,7 @@ GUÍA: pasos numerados en este orden. Cada uno deja la app funcionando, se puede
 [SI falta la base común]
 
 1. **Contrato y teclado.** Mover a `lib/engine/` y actualizar los imports. Verificación: `pnpm exec tsc --noEmit` pasa y ASTEROIDS se juega igual.
-2. **HUD y canvas genéricos.** Vidas opcionales y dato extra en `Hud`; `GameCanvas`; `object-fit: contain`. Verificación: ASTEROIDS y la demo se ven igual.
+2. **HUD y canvas genéricos.** Vidas opcionales y dato extra en `Hud`; `GameCanvas`; `object-fit: contain`. Verificación: ASTEROIDS se ve igual.
 3. **Registro y reproductor.** Crear `meta.ts`, `registry.ts` y `GamePlayer`, usarlos en las páginas y eliminar los componentes de Asteroids. Verificación: ASTEROIDS se juega y guarda como antes; `build` y `lint` pasan.
 
 [FIN SI]
@@ -124,7 +124,7 @@ GUÍA: pasos numerados en este orden. Cada uno deja la app funcionando, se puede
 
 - [ ] `pnpm run build`, `pnpm run lint` y `pnpm exec tsc --noEmit` terminan sin errores.
 - [ ] La Biblioteca muestra <N> tarjetas y `<TÍTULO>` aparece al filtrar por "<CATEGORÍA>".
-- [ ] El Home sigue mostrando los mismos 6 juegos que antes.
+- [ ] El Home muestra los 6 primeros juegos del catálogo y cuenta <N> juegos.
 - [ ] `/juegos/<id>` muestra la ficha con la etiqueta `<CONTROLES>`.
 
 **Jugabilidad**
@@ -170,7 +170,6 @@ GUÍA: un criterio por mecánica, control y regla de puntuación, con valores co
 **Integración**
 
 - [ ] ASTEROIDS y los demás juegos reales se juegan y guardan como antes.
-- [ ] Los juegos demo siguen mostrando la demo sin peticiones de guardado.
 - [ ] La consola no muestra errores ni warnings de hydration.
 - [ ] `package.json` no suma dependencias.
 - [ ] `references/` no tiene cambios hechos por este spec.

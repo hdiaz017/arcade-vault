@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Leaderboard, { LeaderboardFallback } from "@/components/leaderboard";
-import { GAMES, getGame } from "@/lib/data";
+import { getCatalogGame } from "@/lib/catalog";
 import { getPlayableMeta } from "@/lib/engine/meta";
+import { GAMES } from "@/lib/games";
 
 // Los ids del catálogo se prerenderizan; un id desconocido se resuelve en request y debe
 // responder 404 real, lo que exige leer `params` fuera de <Suspense>.
@@ -18,7 +19,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/juegos/[id]">): Promise<Metadata> {
   const { id } = await params;
-  const game = getGame(id);
+  const game = await getCatalogGame(id);
   return { title: game ? game.title : "Juego no encontrado" };
 }
 
@@ -26,7 +27,7 @@ export default async function GameDetailPage({
   params,
 }: PageProps<"/juegos/[id]">) {
   const { id } = await params;
-  const game = getGame(id);
+  const game = await getCatalogGame(id);
   if (!game) notFound();
 
   return (
@@ -39,7 +40,7 @@ export default async function GameDetailPage({
           <div className="detail-tags">
             <span>{game.cat}</span>
             <span>1 JUGADOR</span>
-            <span>{getPlayableMeta(game.id)?.controls ?? "TECLADO / TÁCTIL"}</span>
+            <span>{getPlayableMeta(game.id)?.controls}</span>
             <span>RETRO 1985</span>
           </div>
           <h2 className="neon-cyan">{game.title}</h2>

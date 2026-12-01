@@ -32,7 +32,7 @@ const META = {
 /** Ids de los juegos jugables. */
 export type PlayableId = keyof typeof META;
 
-/** Datos de un juego jugable; `undefined` si el juego solo tiene demo. */
+/** Datos de un juego jugable; `undefined` si no tiene motor. */
 export function getPlayableMeta(id: string): PlayableMeta | undefined {
   return Object.hasOwn(META, id) ? META[id as PlayableId] : undefined;
 }

@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { GAMES } from '@/lib/data';
+import { Suspense } from 'react';
+import { getCatalog } from '@/lib/catalog';
 import {
-   ACTIVITY,
    FAQ,
    FEATURES,
    HOME_STATS,
@@ -12,6 +12,8 @@ import FeatureIcon from '@/components/feature-icon';
 import HomeSilhouettes from '@/components/home-silhouettes';
 import MiniCard from '@/components/mini-card';
 import Reveal from '@/components/reveal';
+import { listRecentScores } from '@/lib/scores/queries';
+import { createClient } from '@/lib/supabase/server';
 
 function SectionHead({
    kicker,
@@ -91,7 +93,9 @@ export function WhySection() {
    );
 }
 
-export function GamesPreview() {
+export async function GamesPreview() {
+   const games = await getCatalog();
+
    return (
       <Reveal className='home-section'>
          <SectionHead
@@ -100,7 +104,7 @@ export function GamesPreview() {
             title='JUEGOS DISPONIBLES AHORA'
          />
          <div className='mini-rail'>
-            {GAMES.slice(0, 6).map((g) => (
+            {games.slice(0, 6).map((g) => (
                <MiniCard key={g.id} game={g} />
             ))}
          </div>
@@ -113,13 +117,19 @@ export function GamesPreview() {
    );
 }
 
-export function StatsSection() {
+export async function StatsSection() {
+   const { length } = await getCatalog();
+   const stats = [
+      { n: String(length), u: length === 1 ? 'JUEGO' : 'JUEGOS', s: 'Y CONTANDO' },
+      ...HOME_STATS,
+   ];
+
    return (
       <Reveal className='home-stats'>
          <div className='stats-inner'>
-            {HOME_STATS.map((st, i) => (
+            {stats.map((st, i) => (
                <div
-                  key={st.n}
+                  key={st.u}
                   className='stat-block'
                   style={{ transitionDelay: i * 90 + 'ms' }}
                >
@@ -131,6 +141,46 @@ export function StatsSection() {
          </div>
       </Reveal>
    );
+}
+
+function TickerStatus({ children }: { children: React.ReactNode }) {
+   return (
+      <p className='scores-status' role='status'>
+         {children}
+      </p>
+   );
+}
+
+// Usa cookies() a través del cliente: debe ir dentro de <Suspense>.
+async function RecentScores() {
+   const games = await getCatalog();
+   const supabase = await createClient();
+   const result = await listRecentScores(
+      supabase,
+      games.map((g) => g.id),
+      7,
+   );
+
+   if (!result.ok)
+      return <TickerStatus>NO SE PUDIERON CARGAR LAS PUNTUACIONES</TickerStatus>;
+   if (result.data.length === 0)
+      return <TickerStatus>AÚN NO HAY PUNTUACIONES</TickerStatus>;
+
+   return result.data.map((r, i) => {
+      const game = games.find((g) => g.id === r.gameId);
+      return (
+         <div
+            key={r.id}
+            className='tick-row'
+            style={{ animationDelay: i * 60 + 'ms' }}
+         >
+            <span className={'tk-p neon-' + game?.color}>{r.name}</span>
+            <span className='tk-mid'>▸ {game?.title}</span>
+            <span className='tk-s'>+{r.score.toLocaleString('es-ES')}</span>
+            <span className='tk-t'>{r.date}</span>
+         </div>
+      );
+   });
 }
 
 export function ActivitySection() {
@@ -147,22 +197,11 @@ export function ActivitySection() {
                   <div className='ac-title pixel'>▸ ÚLTIMAS PUNTUACIONES</div>
                </div>
                <div className='ticker'>
-                  {ACTIVITY.map((r, i) => (
-                     <div
-                        key={r.player}
-                        className='tick-row'
-                        style={{ animationDelay: i * 60 + 'ms' }}
-                     >
-                        <span className={'tk-p neon-' + r.color}>
-                           {r.player}
-                        </span>
-                        <span className='tk-mid'>▸ {r.game}</span>
-                        <span className='tk-s'>
-                           +{r.score.toLocaleString('es-ES')}
-                        </span>
-                        <span className='tk-t'>{r.when}</span>
-                     </div>
-                  ))}
+                  <Suspense
+                     fallback={<TickerStatus>CARGANDO PUNTUACIONES…</TickerStatus>}
+                  >
+                     <RecentScores />
+                  </Suspense>
                </div>
             </div>
 

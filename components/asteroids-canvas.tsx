@@ -1,15 +1,15 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
 import { createAsteroidsGame } from "@/lib/asteroids/engine";
-import type { AsteroidsCallbacks, AsteroidsGame } from "@/lib/asteroids/types";
+import type { GameCallbacks, GameHandle } from "@/lib/engine/types";
 
-type Callbacks = AsteroidsCallbacks & {
+type Callbacks = GameCallbacks & {
   /** Se ha creado un motor: lo que quede de la partida anterior ya no vale. */
   onCreate: () => void;
 };
 
 type Props = Callbacks & {
   /** Aquí queda la partida en curso para que el reproductor la controle. */
-  gameRef: RefObject<AsteroidsGame | null>;
+  gameRef: RefObject<GameHandle | null>;
 };
 
 /** Monta el canvas, crea el motor al mostrarse y lo destruye al ocultarse. */

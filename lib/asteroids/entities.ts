@@ -35,7 +35,7 @@ import {
   W,
   type AsteroidSize,
 } from "./constants";
-import type { KeyboardState } from "./input";
+import type { KeyboardState } from "@/lib/engine/keyboard";
 import { rand, randInt, wrap } from "./utils";
 
 export class Bullet {

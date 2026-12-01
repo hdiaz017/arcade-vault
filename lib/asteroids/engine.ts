@@ -21,9 +21,9 @@ import {
   W,
 } from "./constants";
 import { Asteroid, Bullet, Particle, PowerUp, Ship } from "./entities";
-import { createKeyboard, type KeyboardState } from "./input";
-import type { AsteroidsCallbacks, AsteroidsGame, AsteroidsSnapshot } from "./types";
 import { dist, rand } from "./utils";
+import { createKeyboard, type KeyboardState } from "@/lib/engine/keyboard";
+import type { CreateGame, GameCallbacks, GameHandle, GameSnapshot } from "@/lib/engine/types";
 
 /** `dead`: la nave explotó y aún quedan vidas; está esperando para reaparecer. */
 type Phase = "playing" | "dead" | "gameover";
@@ -218,10 +218,10 @@ function draw(ctx: CanvasRenderingContext2D, state: GameState) {
  * Crea una partida sobre `canvas` y la pone en marcha.
  * Quien la crea debe llamar a `destroy` cuando deje de usarla.
  */
-export function createAsteroidsGame(
+export const createAsteroidsGame: CreateGame = (
   canvas: HTMLCanvasElement,
-  callbacks: AsteroidsCallbacks,
-): AsteroidsGame {
+  callbacks: GameCallbacks,
+): GameHandle => {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("No se pudo obtener el contexto 2D del canvas");
   const ctx: CanvasRenderingContext2D = context;
@@ -235,7 +235,7 @@ export function createAsteroidsGame(
   let destroyed = false;
   let frame = 0;
   let lastTime: number | null = null;
-  let reported: AsteroidsSnapshot | null = null;
+  let reported: GameSnapshot | null = null;
   let gameOverReported = false;
 
   const keys = createKeyboard(() => !paused && state.phase !== "gameover");
@@ -314,4 +314,4 @@ export function createAsteroidsGame(
   notify();
 
   return { setPaused, end, restart, destroy };
-}
+};

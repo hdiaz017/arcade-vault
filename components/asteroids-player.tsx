@@ -6,15 +6,15 @@ import CrtFrame, { CrtPause } from "@/components/crt-frame";
 import GameOverModal from "@/components/game-over-modal";
 import Hud from "@/components/player-hud";
 import { START_LIVES } from "@/lib/asteroids/constants";
-import { isTextField } from "@/lib/asteroids/input";
-import type { AsteroidsGame, AsteroidsSnapshot } from "@/lib/asteroids/types";
+import { isTextField } from "@/lib/engine/keyboard";
+import type { GameHandle, GameSnapshot } from "@/lib/engine/types";
 import { saveScore } from "@/lib/scores/queries";
 import { canSaveScore } from "@/lib/scores/rules";
 import { useSession } from "@/lib/session";
 import { createClient } from "@/lib/supabase/client";
 
 // Lo que muestra el HUD hasta que el motor envía sus datos.
-const INITIAL_SNAPSHOT: AsteroidsSnapshot = { score: 0, lives: START_LIVES, level: 1 };
+const INITIAL_SNAPSHOT: GameSnapshot = { score: 0, lives: START_LIVES, level: 1 };
 
 type Props = { gameId: string; title: string };
 
@@ -46,7 +46,7 @@ export default function AsteroidsPlayer({ gameId, title }: Props) {
     unknownDevice,
   );
   const playable = touch === false;
-  const gameRef = useRef<AsteroidsGame | null>(null);
+  const gameRef = useRef<GameHandle | null>(null);
   const [snapshot, setSnapshot] = useState(INITIAL_SNAPSHOT);
   const [paused, setPaused] = useState(false);
   const [finalScore, setFinalScore] = useState<number | null>(null);
@@ -134,6 +134,7 @@ export default function AsteroidsPlayer({ gameId, title }: Props) {
         score={snapshot.score}
         lives={snapshot.lives}
         level={snapshot.level}
+        extra={snapshot.extra}
         paused={paused}
         gameId={gameId}
         onTogglePause={togglePause}

@@ -1,0 +1,1 @@
+- [Criterio VERSUS y huecos](criterio-versus-y-huecos.md) — VERSUS = duelo vs CPU; prioridad VERSUS/green; 2026-12-07 recomendé `rastro`

@@ -28,7 +28,7 @@
 | tunel | TÚNEL | ARCADE | yellow | sugerido | 2026-12-07 | — |
 | enjambre | ENJAMBRE | SHOOTER | green | sugerido | 2026-12-07 | — |
 | baluarte | BALUARTE | SHOOTER | yellow | sugerido | 2026-12-07 | — |
-| voltio | VOLTIO | ARCADE | green | sugerido | 2026-12-07 | — |
+| voltio | VOLTIO | ARCADE | green | spec | 2026-12-07 | `specs/game-jam/voltio/spec.md` |
 | sonar | SONAR | SHOOTER | cyan | sugerido | 2026-12-07 | — |
 | perimetro | PERÍMETRO | ARCADE | magenta | sugerido | 2026-12-07 | — |
 
@@ -41,7 +41,7 @@ Estados: `sugerido` → `elegido` → `spec` → `implementado`, o `descartado`.
 - Mecánicas cubiertas: disparos con inercia (ASTEROIDS), encaje de piezas (TETRIS), rebote de bola con pala (ARKANOID).
 - Mecánicas sin cubrir: duelo contra rivales de la CPU, control de un solo botón, física de gravedad/órbitas, movimiento en rejilla con estela.
 - Todos los juegos actuales usan teclado (ARKANOID también ratón); ninguno es jugable en táctil.
-- Revisado: 2026-12-07 (ninguna sugerencia elegida todavía).
+- Revisado: 2026-12-07 (VOLTIO con spec en borrador).
 
 ## Ya en la plataforma
 
@@ -275,6 +275,7 @@ Estados: `sugerido` → `elegido` → `spec` → `implementado`, o `descartado`.
 - **Esfuerzo / encaje:** M · 4.5/5.
 - **Historial:**
   - 2026-12-07 — sugerido (ronda de 20).
+  - 2026-12-07 — spec en borrador escrito por `game-jam`.
 
 ### sonar — SONAR
 

@@ -35,6 +35,14 @@ Subagent in `.claude/agents/game-planner.md` that plans and decides which new ga
   - `references/suggested-games.md` — the shared log: summary table (states `sugerido → elegido → spec → implementado | descartado`), catalog gaps, games already on the platform and one entry per suggestion with its history. The agent updates it on every run; keep it in sync when a suggestion is chosen, specced or implemented.
   - `.claude/agent-memory/game-planner/MEMORY.md` — its native project memory (`memory: project`, versioned): user preferences, decisions and why ideas were discarded.
 
+### Agent: `game-jam`
+
+Subagent in `.claude/agents/game-jam.md`: given a **theme**, it autonomously designs an original game and writes one spec at `specs/game-jam/<game-id>/spec.md` (status `draft`, header `SPEC GAME JAM`, no global `NN`), following the shape and detail of `specs/07-juego-tetris.md` and `specs/08-juego-arkanoid.md`.
+
+- It cannot ask questions: it decides everything, justifies it in **Decisions** and lists its assumptions in its reply. Review them before setting the spec to `approved`.
+- Only writes the spec and `.claude/agent-memory/game-jam/MEMORY.md` (themes and ids already used). No code, no Supabase writes, does not touch `references/` (not even `suggested-games.md`).
+- Implement with `/spec-impl`, passing the full path `specs/game-jam/<game-id>/spec.md`.
+
 Always use `/frontend-design` to design the UI. Visual reference templates are in `references/templates/`; original game sources to port are in `references/started-games/`. Never modify `references/`, except `references/suggested-games.md` (maintained by `game-planner`).
 
 ## Next.js version warning

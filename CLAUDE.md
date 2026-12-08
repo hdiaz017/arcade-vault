@@ -25,7 +25,17 @@ Every feature goes through a spec in `specs/NN-slug.md` (Spanish, `**Status:** d
 
 Skills live in `.agents/skills/` and are symlinked from `.claude/skills/`. `spec` and `spec-impl` come from `Klerith/fernando-skills` (pinned in `skills-lock.json`); `nuevo-juego` is local to this repo.
 
-Always use `/frontend-design` to design the UI. Visual reference templates are in `references/templates/`; original game sources to port are in `references/started-games/`. Never modify `references/`.
+### Agent: `game-planner`
+
+Subagent in `.claude/agents/game-planner.md` that plans and decides which new game fits the platform, before `/nuevo-juego`. It only plans (no specs, no code):
+
+- Reads the catalog (`lib/games.ts`, `lib/types.ts`, `lib/engine/meta.ts`), the engine contract and `.agents/skills/nuevo-juego/plataforma.md`, scores candidates against fit criteria (competitive score, short single-player canvas game, keyboard controls, CRT look, catalog variety, effort, originality: genres/mechanics, never a recreation of a specific existing game).
+- Returns 1–3 proposals plus a recommendation and the exact `/nuevo-juego <descripción>` to run next.
+- Memory of what it already suggested, so it doesn't repeat itself:
+  - `references/suggested-games.md` — the shared log: summary table (states `sugerido → elegido → spec → implementado | descartado`), catalog gaps, games already on the platform and one entry per suggestion with its history. The agent updates it on every run; keep it in sync when a suggestion is chosen, specced or implemented.
+  - `.claude/agent-memory/game-planner/MEMORY.md` — its native project memory (`memory: project`, versioned): user preferences, decisions and why ideas were discarded.
+
+Always use `/frontend-design` to design the UI. Visual reference templates are in `references/templates/`; original game sources to port are in `references/started-games/`. Never modify `references/`, except `references/suggested-games.md` (maintained by `game-planner`).
 
 ## Next.js version warning
 
@@ -58,4 +68,4 @@ A game is shown only if it is in **all three**: the `games` table, `lib/games.ts
 - Each game lives in `lib/<id>/` (constants, engine, draw, entities…); assets in `public/games/<id>/`.
 - React side: `components/game-player.tsx` (HUD, pause, FIN, game-over modal with score saving, touch notice) wraps `components/game-canvas.tsx`. Leaderboards: `components/leaderboard.tsx` (detail) and `components/hall-client.tsx` (Salón).
 
-To add a game, run `/nuevo-juego` instead of wiring it by hand.
+To choose the next game, use the `game-planner` agent; to add it, run `/nuevo-juego` instead of wiring it by hand.

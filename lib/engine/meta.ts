@@ -17,8 +17,8 @@ export type PlayableMeta = {
 };
 
 // Botones comunes a varios juegos.
-const LEFT: TouchButton = { code: "ArrowLeft", label: "◀", ariaLabel: "Izquierda" };
-const RIGHT: TouchButton = { code: "ArrowRight", label: "▶", ariaLabel: "Derecha" };
+const LEFT: TouchButton = { code: "ArrowLeft", ariaLabel: "Izquierda" };
+const RIGHT: TouchButton = { code: "ArrowRight", ariaLabel: "Derecha" };
 
 const META = {
   asteroids: {
@@ -29,11 +29,10 @@ const META = {
     touchNotice: "ESTE JUEGO NECESITA TECLADO",
     skins: true,
     touch: {
-      left: [LEFT, RIGHT],
-      right: [
-        { code: "ArrowUp", label: "▲", ariaLabel: "Empujar" },
-        { code: "Space", label: "DISPARO", ariaLabel: "Disparar" },
-      ],
+      up: { code: "ArrowUp", ariaLabel: "Empujar" },
+      left: LEFT,
+      right: RIGHT,
+      a: { code: "Space", ariaLabel: "Disparar" },
     },
   },
   tetris: {
@@ -44,11 +43,11 @@ const META = {
     touchNotice: "ESTE JUEGO NECESITA TECLADO",
     skins: true,
     touch: {
-      left: [LEFT, RIGHT, { code: "ArrowDown", label: "▼", ariaLabel: "Bajar" }],
-      right: [
-        { code: "ArrowUp", label: "GIRAR", ariaLabel: "Girar" },
-        { code: "Space", label: "SOLTAR", ariaLabel: "Soltar" },
-      ],
+      up: { code: "ArrowUp", ariaLabel: "Girar" },
+      down: { code: "ArrowDown", ariaLabel: "Bajar" },
+      left: LEFT,
+      right: RIGHT,
+      a: { code: "Space", ariaLabel: "Soltar" },
     },
   },
   arkanoid: {
@@ -58,7 +57,7 @@ const META = {
     needsKeyboard: true,
     touchNotice: "ESTE JUEGO NECESITA TECLADO O RATÓN",
     skins: true,
-    touch: { left: [LEFT], right: [RIGHT] },
+    touch: { left: LEFT, right: RIGHT },
   },
 } satisfies Record<string, PlayableMeta>;
 

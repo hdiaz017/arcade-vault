@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type PointerEvent } from "react";
-import type { TouchButton, TouchLayout } from "@/lib/engine/touch";
+import type { TouchLayout, TouchSlot } from "@/lib/engine/touch";
 import {
   pressVirtualKey,
   releaseAllVirtualKeys,
@@ -11,8 +11,23 @@ import {
 
 type Props = { layout: TouchLayout; disabled: boolean };
 
-function TouchKey({ button, disabled }: { button: TouchButton; disabled: boolean }) {
-  const { code, label, ariaLabel } = button;
+// Texto visible y nombre accesible (si el juego no lo usa) de cada hueco del mando.
+const SLOTS: Record<TouchSlot, { label: string; unused: string }> = {
+  up: { label: "▲", unused: "Arriba (sin uso)" },
+  down: { label: "▼", unused: "Abajo (sin uso)" },
+  left: { label: "◀", unused: "Izquierda (sin uso)" },
+  right: { label: "▶", unused: "Derecha (sin uso)" },
+  b: { label: "B", unused: "B (sin uso)" },
+  a: { label: "A", unused: "A (sin uso)" },
+};
+
+const PAD: TouchSlot[] = ["up", "left", "right", "down"];
+const ACTIONS: TouchSlot[] = ["b", "a"];
+
+function TouchKey({ slot, layout, disabled }: { slot: TouchSlot; layout: TouchLayout; disabled: boolean }) {
+  const button = layout[slot];
+  const code = button?.code;
+  const { label, unused } = SLOTS[slot];
   const [pressed, setPressed] = useState(false);
 
   // El brillo sigue al bus: también se apaga si otro suelta todas las teclas.
@@ -26,46 +41,54 @@ function TouchKey({ button, disabled }: { button: TouchButton; disabled: boolean
 
   // `:active` solo marca el primer dedo; por eso el estado va en `data-pressed`.
   const press = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!code) return;
     event.preventDefault(); // sin foco ni eventos de ratón emulados
     event.currentTarget.setPointerCapture(event.pointerId);
     pressVirtualKey(code);
   };
-  const release = () => releaseVirtualKey(code);
+  const release = () => {
+    if (code) releaseVirtualKey(code);
+  };
 
-  // Un solo signo es una dirección (tecla cuadrada); una palabra, una acción (redonda).
-  const isDirection = label.length === 1;
+  const isAction = slot === "a" || slot === "b";
 
   return (
     <button
       type="button"
-      className={`touch-key ${isDirection ? "dir" : "action pixel"}`}
-      aria-label={ariaLabel}
+      className={`touch-key ${slot} ${isAction ? "action pixel" : "dir"}`}
+      aria-label={button?.ariaLabel ?? unused}
       data-pressed={pressed}
-      disabled={disabled}
+      disabled={disabled || !button}
       onPointerDown={press}
       onPointerUp={release}
       onPointerCancel={release}
       onLostPointerCapture={release}
     >
       {/* U+FE0E: que iOS no pinte ◀ y ▶ como emoji. */}
-      {isDirection ? `${label}︎` : label}
+      {isAction ? label : `${label}\uFE0E`}
     </button>
   );
 }
 
-/** Mandos en pantalla: cada botón pulsa una tecla virtual mientras se toca. */
+/**
+ * Mando en pantalla, igual en todos los juegos: cruceta a la izquierda y B, A a
+ * la derecha. Un botón sin definir en `layout` sigue en su sitio, deshabilitado.
+ */
 export default function TouchControls({ layout, disabled }: Props) {
   useEffect(() => releaseAllVirtualKeys, []);
 
   return (
     <div className="touch-controls" onContextMenu={(event) => event.preventDefault()}>
-      {(["left", "right"] as const).map((side) => (
-        <div key={side} className={`touch-group ${side}`}>
-          {layout[side].map((button) => (
-            <TouchKey key={button.code} button={button} disabled={disabled} />
-          ))}
-        </div>
-      ))}
+      <div className="touch-pad">
+        {PAD.map((slot) => (
+          <TouchKey key={slot} slot={slot} layout={layout} disabled={disabled} />
+        ))}
+      </div>
+      <div className="touch-actions">
+        {ACTIONS.map((slot) => (
+          <TouchKey key={slot} slot={slot} layout={layout} disabled={disabled} />
+        ))}
+      </div>
     </div>
   );
 }

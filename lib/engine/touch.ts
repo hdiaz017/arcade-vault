@@ -3,15 +3,12 @@
 export type TouchButton = {
   /** `event.code` que pulsa: "ArrowLeft", "Space"… */
   code: string;
-  /** Texto visible: "◀", "DISPARO". */
-  label: string;
   /** Nombre accesible: "Izquierda", "Disparar". */
   ariaLabel: string;
 };
 
-export type TouchLayout = {
-  /** Grupo bajo el pulgar izquierdo. */
-  left: TouchButton[];
-  /** Grupo bajo el pulgar derecho. */
-  right: TouchButton[];
-};
+/** Los seis botones del mando, siempre en el mismo sitio. */
+export type TouchSlot = "up" | "down" | "left" | "right" | "b" | "a";
+
+/** Un hueco sin definir es un botón que el juego no usa: se pinta deshabilitado. */
+export type TouchLayout = Partial<Record<TouchSlot, TouchButton>>;

@@ -170,29 +170,31 @@ export default function GamePlayer({ gameId, title }: Props) {
         onEnd={end}
         skin={skin && { value: skin, onChange: changeSkin }}
       />
-      <CrtFrame title={title}>
-        {playable && (
-          <GameCanvas
-            createGame={createGame}
-            title={title}
-            gameRef={gameRef}
-            skin={skin}
-            onCreate={resetMatchState}
-            onChange={setSnapshot}
-            onGameOver={handleGameOver}
-          />
-        )}
-        {needsTouchNotice && (
-          <div className="crt-content">
-            <div className="pixel neon-yellow" style={{ fontSize: 16, lineHeight: 1.8, padding: 24 }}>
-              {meta.touchNotice}
+      <div className="crt-slot">
+        <CrtFrame title={title}>
+          {playable && (
+            <GameCanvas
+              createGame={createGame}
+              title={title}
+              gameRef={gameRef}
+              skin={skin}
+              onCreate={resetMatchState}
+              onChange={setSnapshot}
+              onGameOver={handleGameOver}
+            />
+          )}
+          {needsTouchNotice && (
+            <div className="crt-content">
+              <div className="pixel neon-yellow" style={{ fontSize: 16, lineHeight: 1.8, padding: 24 }}>
+                {meta.touchNotice}
+              </div>
             </div>
-          </div>
-        )}
-        {paused && !over && (
-          <CrtPause hint={touch ? TOUCH_PAUSE_HINT : meta.pauseHint} />
-        )}
-      </CrtFrame>
+          )}
+          {paused && !over && (
+            <CrtPause hint={touch ? TOUCH_PAUSE_HINT : meta.pauseHint} />
+          )}
+        </CrtFrame>
+      </div>
       {touchLayout && <TouchControls layout={touchLayout} disabled={paused || over} />}
       {finalScore !== null && (
         <GameOverModal

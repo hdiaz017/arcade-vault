@@ -25,7 +25,35 @@ Every feature goes through a spec in `specs/NN-slug.md` (Spanish, `**Status:** d
 
 Skills live in `.agents/skills/` and are symlinked from `.claude/skills/`. `spec` and `spec-impl` come from `Klerith/fernando-skills` (pinned in `skills-lock.json`); `nuevo-juego` is local to this repo.
 
-Always use `/frontend-design` to design the UI. Visual reference templates are in `references/templates/`; original game sources to port are in `references/started-games/`. Never modify `references/`.
+### Agent: `game-planner`
+
+Subagent in `.claude/agents/game-planner.md` that plans and decides which new game fits the platform, before `/nuevo-juego`. It only plans (no specs, no code):
+
+- Reads the catalog (`lib/games.ts`, `lib/types.ts`, `lib/engine/meta.ts`), the engine contract and `.agents/skills/nuevo-juego/plataforma.md`, scores candidates against fit criteria (competitive score, short single-player canvas game, keyboard controls, CRT look, catalog variety, effort, originality: genres/mechanics, never a recreation of a specific existing game).
+- Returns 1–3 proposals plus a recommendation and the exact `/nuevo-juego <descripción>` to run next.
+- Memory of what it already suggested, so it doesn't repeat itself:
+  - `references/suggested-games.md` — the shared log: summary table (states `sugerido → elegido → spec → implementado | descartado`), catalog gaps, games already on the platform and one entry per suggestion with its history. The agent updates it on every run; keep it in sync when a suggestion is chosen, specced or implemented.
+  - `.claude/agent-memory/game-planner/MEMORY.md` — its native project memory (`memory: project`, versioned): user preferences, decisions and why ideas were discarded.
+
+### Agent: `game-jam`
+
+Subagent in `.claude/agents/game-jam.md`: given a **theme**, it autonomously designs an original game and writes one spec at `specs/game-jam/<game-id>/spec.md` (status `draft`, header `SPEC GAME JAM`, no global `NN`), following the shape and detail of `specs/07-juego-tetris.md` and `specs/08-juego-arkanoid.md`.
+
+- It cannot ask questions: it decides everything, justifies it in **Decisions** and lists its assumptions in its reply. Review them before setting the spec to `approved`.
+- Only writes the spec and `.claude/agent-memory/game-jam/MEMORY.md` (themes and ids already used). No code, no Supabase writes, does not touch `references/` (not even `suggested-games.md`).
+- Implement with `/spec-impl`, passing the full path `specs/game-jam/<game-id>/spec.md`.
+
+### Agent: `skin-designer`
+
+Subagent in `.claude/agents/skin-designer.md` that makes sure every playable game has at least three skins — `clasico` (default, today's look unchanged), `neon` and `retro` — all on a dark background with checked WCAG contrast (≥ 4.5:1 canvas text, ≥ 3:1 game elements).
+
+- **One game per run, only the one the user names** (an id from `lib/engine/registry.ts`); with no game, several or "all", it only shows the status and asks for one.
+- Unlike the other agents it **writes code directly** (no spec): audits that game, creates the shared skin infrastructure if missing, writes `lib/<id>/skins.ts` palettes, wires them into the engine and sets `skins: true` in `meta.ts`, then runs `pnpm lint` and `pnpm build`. It never commits and stops on `main`.
+- Skin contract (section 2 of the agent): `lib/engine/skins.ts` (`SkinId`, `DEFAULT_SKIN`), optional `options.skin` in `CreateGame` and optional `GameHandle.setSkin` (required when `meta.skins` is `true`), per-game `lib/<id>/skins.ts`, player preference in `localStorage` (`av_skin_<gameId>`, `lib/skin-preference.ts`) and a CLÁSICO / NEÓN / RETRO selector in the player HUD shown only for games with `skins: true`.
+- Log: `references/games-with-skin.md` — infrastructure status, summary table per game (`pendiente → en curso → completo`) and one detail entry per game (palettes, contrast, notes). The agent updates it on every run; keep it in sync with `meta.skins`.
+- Memory: `.claude/agent-memory/skin-designer/MEMORY.md` (shared `neon`/`retro` palettes, learnings).
+
+Always use `/frontend-design` to design the UI. Visual reference templates are in `references/templates/`; original game sources to port are in `references/started-games/`. Never modify `references/`, except `references/suggested-games.md` (maintained by `game-planner`) and `references/games-with-skin.md` (maintained by `skin-designer`).
 
 ## Next.js version warning
 
@@ -58,4 +86,4 @@ A game is shown only if it is in **all three**: the `games` table, `lib/games.ts
 - Each game lives in `lib/<id>/` (constants, engine, draw, entities…); assets in `public/games/<id>/`.
 - React side: `components/game-player.tsx` (HUD, pause, FIN, game-over modal with score saving, touch notice) wraps `components/game-canvas.tsx`. Leaderboards: `components/leaderboard.tsx` (detail) and `components/hall-client.tsx` (Salón).
 
-To add a game, run `/nuevo-juego` instead of wiring it by hand.
+To choose the next game, use the `game-planner` agent; to add it, run `/nuevo-juego` instead of wiring it by hand.

@@ -40,10 +40,7 @@ export const WIN_TEXT = "¡COMPLETASTE EL JUEGO!";
 export const MESSAGE_FONT = "bold 18px monospace";
 export const WIN_FONT = "bold 44px monospace"; // a los 64 px del original no cabe en W
 
-// Colores del original
-export const COLOR_BG = "#000";
-export const COLOR_TEXT = "#fff";
-export const COLOR_OVERLAY = "rgba(0,0,0,0.6)";
+// Los colores viven en skins.ts (el skin `clasico` es el del original).
 
 // Assets, servidos desde public/
 export const SPRITESHEET_URL = "/games/arkanoid/spritesheet-breakout.png";

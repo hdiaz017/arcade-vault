@@ -88,6 +88,7 @@ export type PlayableMeta = {
 - El Home muestra los 6 primeros del catálogo. Ya no hay juegos demo.
 - `best` y `plays` del catálogo son valores de muestra; solo el ranking es real.
 - No se crea otra abstracción mientras un juego no la necesite.
+- **Skins:** todo juego nace con al menos tres skins, `clasico` (por defecto), `neon` y `retro`, todos con fondo oscuro y contraste ≥ 4,5:1 en textos y ≥ 3:1 en elementos de juego. Si ya existe el contrato de skins (`lib/engine/skins.ts`, `GameHandle.setSkin`), el spec añade `lib/<id>/skins.ts` con las tres paletas en hex, el motor implementa `setSkin` y la entrada de `meta.ts` lleva `skins: true`. Si no existe, el juego se crea sin skins y luego se le aplican con el agente `skin-designer` (`.claude/agents/skin-designer.md`), que define el contrato y registra cada juego en `references/games-with-skin.md`.
 
 ---
 

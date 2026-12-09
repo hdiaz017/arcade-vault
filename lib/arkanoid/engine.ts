@@ -30,8 +30,10 @@ import {
   type Explosion,
 } from "./entities";
 import { LEVELS } from "./levels";
-import { loadSpritesheet } from "./sprites";
+import { ARKANOID_SKINS, type ArkanoidPalette } from "./skins";
+import { loadSpritesheet, recolorSpritesheet } from "./sprites";
 import { createKeyboard, type KeyboardState } from "@/lib/engine/keyboard";
+import { DEFAULT_SKIN, type SkinId } from "@/lib/engine/skins";
 import type { CreateGame, GameSnapshot } from "@/lib/engine/types";
 
 type Phase = "playing" | "gameover";
@@ -140,7 +142,7 @@ function canvasX(canvas: HTMLCanvasElement, clientX: number): number | null {
  * Crea una partida sobre `canvas`; empieza a correr cuando carga el spritesheet.
  * Quien la crea debe llamar a `destroy` cuando deje de usarla.
  */
-export const createArkanoidGame: CreateGame = (canvas, callbacks) => {
+export const createArkanoidGame: CreateGame = (canvas, callbacks, options) => {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("No se pudo obtener el contexto 2D del canvas");
   const ctx: CanvasRenderingContext2D = context;
@@ -151,6 +153,10 @@ export const createArkanoidGame: CreateGame = (canvas, callbacks) => {
 
   let state = createState();
   let sprites: Spritesheet = { status: "loading" };
+  let skin: SkinId = options?.skin ?? DEFAULT_SKIN;
+  let palette: ArkanoidPalette = ARKANOID_SKINS[skin];
+  // Spritesheet recoloreado por skin: se genera la primera vez que se usa, nunca por frame.
+  const tintedSheets = new Map<SkinId, CanvasImageSource>();
   let paused = false;
   let destroyed = false;
   let frame = 0;
@@ -173,13 +179,28 @@ export const createArkanoidGame: CreateGame = (canvas, callbacks) => {
     { signal: listeners.signal },
   );
 
+  /** Spritesheet del skin actual; `clasico` usa la imagen original sin filtro. */
+  function sheetFor(image: HTMLImageElement): CanvasImageSource {
+    if (!palette.sprites) return image;
+    let sheet = tintedSheets.get(skin);
+    if (!sheet) {
+      try {
+        sheet = recolorSpritesheet(image, palette.sprites);
+      } catch {
+        sheet = image; // sin acceso a los píxeles: mejor el original que nada
+      }
+      tintedSheets.set(skin, sheet);
+    }
+    return sheet;
+  }
+
   function render() {
     if (sprites.status !== "ready") {
-      drawMessage(ctx, sprites.status === "loading" ? LOADING_TEXT : LOAD_ERROR_TEXT);
+      drawMessage(ctx, sprites.status === "loading" ? LOADING_TEXT : LOAD_ERROR_TEXT, palette);
       return;
     }
-    drawScene(ctx, sprites.image, state);
-    if (state.won) drawVictory(ctx);
+    drawScene(ctx, sheetFor(sprites.image), state, palette);
+    if (state.won) drawVictory(ctx, palette);
   }
 
   /** Avisa a quien usa el motor solo de lo que ha cambiado. */
@@ -263,12 +284,24 @@ export const createArkanoidGame: CreateGame = (canvas, callbacks) => {
     notify();
   }
 
+  /**
+   * Solo cambia el aspecto. Si el bucle no corre (pausa, fin, carga o error),
+   * repinta el frame actual con el skin nuevo.
+   */
+  function setSkin(next: SkinId) {
+    if (destroyed || next === skin) return;
+    skin = next;
+    palette = ARKANOID_SKINS[next];
+    if (!(sprites.status === "ready" && isInProgress())) render();
+  }
+
   function destroy() {
     destroyed = true;
     stop();
     listeners.abort();
     keys.destroy();
     audio.stop();
+    tintedSheets.clear();
   }
 
   // Una carga que llega después de `destroy` no dibuja ni arranca nada.
@@ -289,5 +322,5 @@ export const createArkanoidGame: CreateGame = (canvas, callbacks) => {
   render();
   notify();
 
-  return { setPaused, end, restart, destroy };
+  return { setPaused, end, restart, destroy, setSkin };
 };

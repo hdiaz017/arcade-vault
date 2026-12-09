@@ -4,8 +4,6 @@
 import {
   ASTEROID_HITBOX,
   ASTEROID_POINTS,
-  COLOR_BG,
-  COLOR_POWERUP,
   H,
   LEVEL_EXTRA_ASTEROIDS,
   MAX_DT,
@@ -21,9 +19,17 @@ import {
   W,
 } from "./constants";
 import { Asteroid, Bullet, Particle, PowerUp, Ship } from "./entities";
+import { ASTEROIDS_SKINS, type AsteroidsPalette } from "./skins";
 import { dist, rand } from "./utils";
 import { createKeyboard, type KeyboardState } from "@/lib/engine/keyboard";
-import type { CreateGame, GameCallbacks, GameHandle, GameSnapshot } from "@/lib/engine/types";
+import { DEFAULT_SKIN, type SkinId } from "@/lib/engine/skins";
+import type {
+  CreateGame,
+  GameCallbacks,
+  GameHandle,
+  GameOptions,
+  GameSnapshot,
+} from "@/lib/engine/types";
 
 /** `dead`: la nave explotó y aún quedan vidas; está esperando para reaparecer. */
 type Phase = "playing" | "dead" | "gameover";
@@ -193,20 +199,33 @@ function update(state: GameState, dt: number, keys: KeyboardState) {
   if (state.asteroids.length === 0) nextLevel(state);
 }
 
+/** Glow de un grupo de elementos; con `glow` 0 no hace nada. */
+function setGlow(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette, color: string) {
+  if (palette.glow === 0) return;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = palette.glow;
+}
+
 /** Pinta la escena. Puntaje, vidas y nivel los muestra el HUD de React. */
-function draw(ctx: CanvasRenderingContext2D, state: GameState) {
-  ctx.fillStyle = COLOR_BG;
+function draw(ctx: CanvasRenderingContext2D, state: GameState, palette: AsteroidsPalette) {
+  ctx.fillStyle = palette.bg;
   ctx.fillRect(0, 0, W, H);
 
-  state.particles.forEach((p) => p.draw(ctx));
-  state.asteroids.forEach((a) => a.draw(ctx));
-  state.powerUps.forEach((p) => p.draw(ctx));
-  state.bullets.forEach((b) => b.draw(ctx));
-  state.ship.draw(ctx);
+  // Las chispas van sin glow: son muchas y el blur por partícula es caro.
+  state.particles.forEach((p) => p.draw(ctx, palette));
+  setGlow(ctx, palette, palette.asteroid);
+  state.asteroids.forEach((a) => a.draw(ctx, palette));
+  setGlow(ctx, palette, palette.powerUp);
+  state.powerUps.forEach((p) => p.draw(ctx, palette));
+  setGlow(ctx, palette, palette.bullet);
+  state.bullets.forEach((b) => b.draw(ctx, palette));
+  setGlow(ctx, palette, palette.ship);
+  state.ship.draw(ctx, palette);
+  ctx.shadowBlur = 0;
 
   const { tripleShot } = state.ship;
   if (tripleShot > 0) {
-    ctx.fillStyle = COLOR_POWERUP;
+    ctx.fillStyle = palette.timerText;
     ctx.font = "15px monospace";
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
@@ -221,6 +240,7 @@ function draw(ctx: CanvasRenderingContext2D, state: GameState) {
 export const createAsteroidsGame: CreateGame = (
   canvas: HTMLCanvasElement,
   callbacks: GameCallbacks,
+  options?: GameOptions,
 ): GameHandle => {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("No se pudo obtener el contexto 2D del canvas");
@@ -231,6 +251,7 @@ export const createAsteroidsGame: CreateGame = (
   canvas.height = H;
 
   let state = createState();
+  let palette: AsteroidsPalette = ASTEROIDS_SKINS[options?.skin ?? DEFAULT_SKIN];
   let paused = false;
   let destroyed = false;
   let frame = 0;
@@ -259,7 +280,7 @@ export const createAsteroidsGame: CreateGame = (
     const dt = lastTime === null ? 0 : Math.min((time - lastTime) / 1000, MAX_DT);
     lastTime = time;
     update(state, dt, keys);
-    draw(ctx, state);
+    draw(ctx, state, palette);
     notify();
   }
 
@@ -298,9 +319,16 @@ export const createAsteroidsGame: CreateGame = (
     reported = null;
     gameOverReported = false;
     keys.clear();
-    draw(ctx, state);
+    draw(ctx, state, palette);
     start();
     notify();
+  }
+
+  /** Solo cambia los colores; en pausa repinta el frame congelado. */
+  function setSkin(skin: SkinId) {
+    if (destroyed) return;
+    palette = ASTEROIDS_SKINS[skin];
+    if (paused) draw(ctx, state, palette);
   }
 
   function destroy() {
@@ -309,9 +337,9 @@ export const createAsteroidsGame: CreateGame = (
     keys.destroy();
   }
 
-  draw(ctx, state);
+  draw(ctx, state, palette);
   start();
   notify();
 
-  return { setPaused, end, restart, destroy };
+  return { setPaused, end, restart, destroy, setSkin };
 };

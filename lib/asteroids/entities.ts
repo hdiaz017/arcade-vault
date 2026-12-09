@@ -1,5 +1,6 @@
 // Objetos del juego. Cada uno se actualiza con el tiempo transcurrido (`dt`, en
-// segundos) y se dibuja en el contexto que recibe.
+// segundos) y se dibuja en el contexto que recibe con los colores de su paleta.
+// El glow (`shadowBlur`) lo prepara quien dibuja, una vez por grupo.
 
 import {
   ASTEROID_MAX_ROTATION,
@@ -12,9 +13,6 @@ import {
   BULLET_RADIUS,
   BULLET_SPEED,
   BULLET_TTL,
-  COLOR_FLAME,
-  COLOR_LINE,
-  COLOR_POWERUP,
   H,
   PARTICLE_MAX_LIFE,
   PARTICLE_MAX_SPEED,
@@ -36,6 +34,7 @@ import {
   type AsteroidSize,
 } from "./constants";
 import type { KeyboardState } from "@/lib/engine/keyboard";
+import type { AsteroidsPalette } from "./skins";
 import { rand, randInt, wrap } from "./utils";
 
 export class Bullet {
@@ -61,8 +60,8 @@ export class Bullet {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
-    ctx.fillStyle = COLOR_LINE;
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
+    ctx.fillStyle = palette.bullet;
     ctx.beginPath();
     ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
     ctx.fill();
@@ -116,13 +115,13 @@ export class Asteroid {
     return [new Asteroid(this.x, this.y, size), new Asteroid(this.x, this.y, size)];
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.rot);
-    ctx.strokeStyle = COLOR_LINE;
+    ctx.strokeStyle = palette.asteroid;
     ctx.lineWidth = 1.5;
-    ctx.lineJoin = "round";
+    ctx.lineJoin = palette.lineJoin;
     ctx.beginPath();
     this.verts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
     ctx.closePath();
@@ -157,7 +156,7 @@ export class PowerUp {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
     // Parpadea en sus últimos 2 segundos.
     if (this.ttl < 2 && Math.floor(this.ttl * 8) % 2 === 0) return;
     const pulse = 0.85 + Math.sin(performance.now() / 150) * 0.15;
@@ -168,12 +167,12 @@ export class PowerUp {
 
     ctx.save();
     ctx.rotate(Math.PI / 4);
-    ctx.strokeStyle = COLOR_POWERUP;
+    ctx.strokeStyle = palette.powerUp;
     ctx.lineWidth = 2;
     ctx.strokeRect(-r, -r, r * 2, r * 2);
     ctx.restore();
 
-    ctx.fillStyle = COLOR_POWERUP;
+    ctx.fillStyle = palette.powerUp;
     ctx.font = "bold 12px monospace";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -245,7 +244,7 @@ export class Ship {
     return spread.map((offset) => new Bullet(ox, oy, this.angle + offset));
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
     if (this.dead) return;
     // Parpadeo durante la invencibilidad de reaparición
     if (this.invincible > 0 && Math.floor(this.invincible * 8) % 2 === 0) return;
@@ -253,9 +252,9 @@ export class Ship {
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.rotate(this.angle);
-    ctx.strokeStyle = COLOR_LINE;
+    ctx.strokeStyle = palette.ship;
     ctx.lineWidth = 1.5;
-    ctx.lineJoin = "round";
+    ctx.lineJoin = palette.lineJoin;
 
     // Silueta clásica: triángulo con muesca trasera
     ctx.beginPath();
@@ -272,7 +271,7 @@ export class Ship {
       ctx.moveTo(-8, -4);
       ctx.lineTo(-8 - rand(6, 14), 0);
       ctx.lineTo(-8, 4);
-      ctx.strokeStyle = COLOR_FLAME;
+      ctx.strokeStyle = palette.flame;
       ctx.stroke();
     }
 
@@ -308,10 +307,10 @@ export class Particle {
     if (this.ttl <= 0) this.dead = true;
   }
 
-  draw(ctx: CanvasRenderingContext2D) {
+  draw(ctx: CanvasRenderingContext2D, palette: AsteroidsPalette) {
     // Se desvanece según el tiempo que le queda.
     const alpha = this.ttl / this.life;
-    ctx.strokeStyle = `rgba(255,255,255,${alpha.toFixed(2)})`;
+    ctx.strokeStyle = `rgba(${palette.particleRgb},${alpha.toFixed(2)})`;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(this.x, this.y);

@@ -11,6 +11,7 @@ export type PlayableMeta = {
   pauseHint: string; // texto bajo "EN PAUSA"
   needsKeyboard: boolean; // en táctil: aviso y no se crea el motor
   touchNotice: string;
+  skins: boolean; // tiene skins clasico/neon/retro y selector en el reproductor
 };
 
 const META = {
@@ -20,6 +21,7 @@ const META = {
     pauseHint: "PULSA REANUDAR O LA TECLA P",
     needsKeyboard: true,
     touchNotice: "ESTE JUEGO NECESITA TECLADO",
+    skins: true,
   },
   tetris: {
     controls: "TECLADO",
@@ -27,6 +29,7 @@ const META = {
     pauseHint: "PULSA REANUDAR O LA TECLA P",
     needsKeyboard: true,
     touchNotice: "ESTE JUEGO NECESITA TECLADO",
+    skins: true,
   },
   arkanoid: {
     controls: "TECLADO / RATÓN",
@@ -34,6 +37,7 @@ const META = {
     pauseHint: "PULSA REANUDAR O LA TECLA P",
     needsKeyboard: true,
     touchNotice: "ESTE JUEGO NECESITA TECLADO O RATÓN",
+    skins: true,
   },
 } satisfies Record<string, PlayableMeta>;
 

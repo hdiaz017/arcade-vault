@@ -4,6 +4,7 @@ import type { TouchButton, TouchLayout } from "./touch";
 import type { GameSnapshot } from "./types";
 import { START_LIVES as ARKANOID_LIVES } from "@/lib/arkanoid/constants";
 import { START_LIVES } from "@/lib/asteroids/constants";
+import { START_LIVES as FROGGER_LIVES } from "@/lib/frogger/constants";
 import { LINES_LABEL } from "@/lib/tetris/constants";
 
 export type PlayableMeta = {
@@ -58,6 +59,14 @@ const META = {
     touchNotice: "ESTE JUEGO NECESITA TECLADO O RATÓN",
     skins: true,
     touch: { left: LEFT, right: RIGHT },
+  },
+  frogger: {
+    controls: "TECLADO",
+    initial: { score: 0, level: 1, lives: FROGGER_LIVES },
+    pauseHint: "PULSA REANUDAR O LA TECLA P",
+    needsKeyboard: true,
+    touchNotice: "ESTE JUEGO NECESITA TECLADO",
+    skins: false,
   },
 } satisfies Record<string, PlayableMeta>;
 

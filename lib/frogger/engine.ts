@@ -1,0 +1,190 @@
+// Motor de Frogger: estado, reglas, entrada y bucle de una partida.
+// No depende de React ni guarda estado a nivel de módulo.
+
+import {
+  GOAL_COLS,
+  H,
+  MAX_DT,
+  ROUND_TIME,
+  ROUND_TIME_MIN,
+  ROUND_TIME_STEP,
+  START_LIVES,
+  W,
+} from "./constants";
+import { drawScene, type Scene } from "./draw";
+import { advanceJump, createFrog, moveLanes, startJump } from "./entities";
+import { buildLanes, updateTurtles } from "./lanes";
+import type { Direction } from "./types";
+import { createKeyboard, type KeyboardState } from "@/lib/engine/keyboard";
+import type { CreateGame, GameSnapshot } from "@/lib/engine/types";
+
+type Phase = "playing" | "gameover";
+
+type GameState = Scene & {
+  phase: Phase;
+  elapsed: number; // s de la ronda en curso (ciclo de las tortugas)
+  pendingDir: Direction | null; // salto pedido mientras la rana aún salta
+};
+
+/** Segundos de una ronda: baja `ROUND_TIME_STEP` por nivel hasta `ROUND_TIME_MIN`. */
+export const roundTime = (level: number) =>
+  Math.max(ROUND_TIME_MIN, ROUND_TIME - (level - 1) * ROUND_TIME_STEP);
+
+/** Partida nueva: nivel 1, tres vidas y la rana en la salida. */
+function createState(): GameState {
+  const timeMax = roundTime(1);
+  return {
+    phase: "playing",
+    lanes: buildLanes(1),
+    frog: createFrog(),
+    goals: GOAL_COLS.map(() => false),
+    score: 0,
+    level: 1,
+    lives: START_LIVES,
+    timeLeft: timeMax,
+    timeMax,
+    elapsed: 0,
+    pendingDir: null,
+  };
+}
+
+const KEY_DIRECTIONS: [string, Direction][] = [
+  ["ArrowUp", "up"],
+  ["ArrowDown", "down"],
+  ["ArrowLeft", "left"],
+  ["ArrowRight", "right"],
+];
+
+/** Guarda la última dirección pulsada; se atiende al terminar el salto en curso. */
+function readInput(state: GameState, keys: KeyboardState) {
+  for (const [code, dir] of KEY_DIRECTIONS) {
+    if (keys.pressed(code)) state.pendingDir = dir;
+  }
+}
+
+/** Avanza la partida `dt` segundos. */
+function update(state: GameState, dt: number, keys: KeyboardState) {
+  if (state.phase !== "playing") return;
+
+  moveLanes(state.lanes, dt);
+  state.elapsed += dt;
+  updateTurtles(state.lanes, state.elapsed);
+
+  readInput(state, keys);
+  const { frog } = state;
+  if (!frog.animating && state.pendingDir) {
+    startJump(frog, state.pendingDir);
+    state.pendingDir = null;
+  }
+  if (frog.animating) advanceJump(frog, dt);
+
+  state.timeLeft = Math.max(0, state.timeLeft - dt);
+}
+
+/** Crea una partida sobre `canvas`. Quien la crea debe llamar a `destroy` al terminar. */
+export const createFroggerGame: CreateGame = (canvas, callbacks) => {
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("No se pudo obtener el contexto 2D del canvas");
+  const ctx: CanvasRenderingContext2D = context;
+
+  // Resolución lógica; el tamaño en pantalla lo decide el CSS.
+  canvas.width = W;
+  canvas.height = H;
+
+  let state = createState();
+  let paused = false;
+  let destroyed = false;
+  let frame = 0;
+  let lastTime: number | null = null;
+  let reported: GameSnapshot | null = null;
+  let gameOverReported = false;
+
+  const isInProgress = () => !paused && state.phase === "playing";
+  const keys = createKeyboard(isInProgress);
+
+  const render = () => drawScene(ctx, state);
+
+  /** Avisa a quien usa el motor solo de lo que ha cambiado. */
+  function notify() {
+    const { score, lives, level, phase } = state;
+    if (reported?.score !== score || reported.lives !== lives || reported.level !== level) {
+      reported = { score, lives, level };
+      callbacks.onChange(reported);
+    }
+    if (phase === "gameover" && !gameOverReported) {
+      gameOverReported = true;
+      callbacks.onGameOver(score);
+    }
+  }
+
+  function loop(time: number) {
+    // Se pide antes de avisar: así `destroy` desde un callback detiene el bucle.
+    frame = requestAnimationFrame(loop);
+    const dt = lastTime === null ? 0 : Math.min((time - lastTime) / 1000, MAX_DT);
+    lastTime = time;
+    update(state, dt, keys);
+    if (state.phase === "gameover") {
+      finish();
+      return;
+    }
+    render();
+    notify();
+  }
+
+  function stop() {
+    cancelAnimationFrame(frame);
+  }
+
+  function start() {
+    stop();
+    lastTime = null; // el tiempo detenido no cuenta
+    if (isInProgress()) frame = requestAnimationFrame(loop);
+  }
+
+  /** Fin de partida, por derrota o "FIN": queda el último frame. */
+  function finish() {
+    state.phase = "gameover";
+    paused = false;
+    stop();
+    keys.clear();
+    render();
+    notify();
+  }
+
+  function setPaused(value: boolean) {
+    if (destroyed || value === paused || state.phase === "gameover") return;
+    paused = value;
+    keys.clear();
+    if (paused) stop();
+    else start();
+  }
+
+  function end() {
+    if (destroyed || state.phase === "gameover") return;
+    finish();
+  }
+
+  function restart() {
+    if (destroyed) return;
+    state = createState();
+    paused = false;
+    reported = null;
+    gameOverReported = false;
+    keys.clear();
+    render();
+    start();
+    notify();
+  }
+
+  function destroy() {
+    destroyed = true;
+    stop();
+    keys.destroy();
+  }
+
+  render();
+  notify();
+  start();
+
+  return { setPaused, end, restart, destroy };
+};

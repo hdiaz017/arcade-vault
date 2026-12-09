@@ -169,15 +169,14 @@ export const createArkanoidGame: CreateGame = (canvas, callbacks, options) => {
   const keys = createKeyboard(isInProgress);
   const listeners = new AbortController();
 
-  canvas.addEventListener(
-    "mousemove",
-    (event) => {
-      if (sprites.status !== "ready" || !isInProgress()) return;
-      const x = canvasX(canvas, event.clientX);
-      if (x !== null) centerPaddleAt(state.paddle, x);
-    },
-    { signal: listeners.signal },
-  );
+  // Ratón y dedo: la pala sigue al puntero, y al tocar se coloca bajo el dedo.
+  const followPointer = (event: PointerEvent) => {
+    if (sprites.status !== "ready" || !isInProgress()) return;
+    const x = canvasX(canvas, event.clientX);
+    if (x !== null) centerPaddleAt(state.paddle, x);
+  };
+  canvas.addEventListener("pointermove", followPointer, { signal: listeners.signal });
+  canvas.addEventListener("pointerdown", followPointer, { signal: listeners.signal });
 
   /** Spritesheet del skin actual; `clasico` usa la imagen original sin filtro. */
   function sheetFor(image: HTMLImageElement): CanvasImageSource {

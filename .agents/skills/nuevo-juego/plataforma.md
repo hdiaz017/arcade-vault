@@ -59,10 +59,20 @@ export type PlayableMeta = {
   controls: string; // etiqueta del Detalle, p. ej. "TECLADO"
   initial: GameSnapshot; // HUD antes de que el motor envíe datos
   pauseHint: string; // texto bajo "EN PAUSA"
-  needsKeyboard: boolean; // en táctil: aviso y no se crea el motor
+  needsKeyboard: boolean; // en táctil y sin `touch`: aviso y no se crea el motor
   touchNotice: string;
+  touch?: TouchLayout; // con él, el juego se puede jugar en táctil
 };
 ```
+
+```ts
+// lib/engine/touch.ts
+export type TouchButton = { code: string; ariaLabel: string }; // code = event.code que pulsa
+export type TouchSlot = 'up' | 'down' | 'left' | 'right' | 'b' | 'a';
+export type TouchLayout = Partial<Record<TouchSlot, TouchButton>>;
+```
+
+**Mando táctil.** Es fijo y el mismo en todos los juegos: cruceta (`up`, `left`, `right`, `down`) a la izquierda y botones `B` y `A` a la derecha. El juego solo declara qué hueco pulsa qué tecla; los huecos que no define salen deshabilitados, nunca desaparecen. Los `code` deben coincidir con los que lee el motor (`createKeyboard` recibe las teclas virtuales del mando, así que el motor no cambia). Si el juego usa el puntero del canvas (como el arrastre de la pala en ARKANOID), usa `pointermove`/`pointerdown`, no `mousemove`.
 
 **Criterio obligatorio del refactor:** ASTEROIDS cumple los criterios de los SPEC 05 y 06 igual que antes. El spec lo incluye en sus criterios de aceptación.
 
@@ -122,7 +132,8 @@ El spec las recoge en convenciones o criterios.
 - Con `cacheComponents`, `<Activity>` oculta las páginas en vez de desmontarlas: pausa, modal y estado de guardado se reinician cada vez que se crea o reinicia la partida.
 - Los callbacks van en una ref para que el motor se cree una sola vez por montaje.
 - Una respuesta de guardado de una partida anterior se descarta.
-- En táctil, si el juego necesita teclado: aviso y no se crea el motor.
+- En táctil, si el juego necesita teclado y no declara `touch`: aviso y no se crea el motor. Con `touch` se crea el motor y se muestra el mando; la pista de pausa pasa a `PULSA REANUDAR`.
+- Con `touch`, `playable = !needsKeyboard || touch === false || meta.touch !== undefined`. Las teclas virtuales se sueltan al pausar y al terminar la partida.
 
 ---
 

@@ -1,4 +1,7 @@
 // Teclado de una partida. Las teclas se identifican por `event.code`.
+// También recibe las teclas virtuales de los mandos táctiles.
+
+import { subscribeVirtualKeys } from "@/lib/engine/virtual-keys";
 
 /** Lo que el juego puede consultar sobre el teclado. */
 export type KeyboardState = {
@@ -11,7 +14,7 @@ export type KeyboardState = {
 export type Keyboard = KeyboardState & {
   /** Olvida las teclas mantenidas y las pulsaciones sin consumir. */
   clear: () => void;
-  /** Quita los listeners de la ventana. */
+  /** Quita los listeners de la ventana y de las teclas virtuales. */
   destroy: () => void;
 };
 
@@ -43,16 +46,20 @@ export function createKeyboard(
     justPressed.clear();
   };
 
+  const press = (code: string, repeat: boolean, capturing: boolean) => {
+    // La autorrepetición mantiene la tecla, pero no cuenta como otra pulsación.
+    if (!held.has(code) && !repeat) justPressed.add(code);
+    held.add(code);
+    if (capturing) onKeyDown?.(code, repeat);
+  };
+
   window.addEventListener(
     "keydown",
     (event) => {
       if (isTextField(event.target)) return;
       const capturing = isCapturing();
       if (SCROLL_KEYS.has(event.code) && capturing) event.preventDefault();
-      // La autorrepetición mantiene la tecla, pero no cuenta como otra pulsación.
-      if (!held.has(event.code) && !event.repeat) justPressed.add(event.code);
-      held.add(event.code);
-      if (capturing) onKeyDown?.(event.code, event.repeat);
+      press(event.code, event.repeat, capturing);
     },
     { signal },
   );
@@ -63,6 +70,11 @@ export function createKeyboard(
   // Sin foco no llegan los `keyup`: se olvida todo para que nada quede pulsado.
   window.addEventListener("blur", clear, { signal });
 
+  const unsubscribe = subscribeVirtualKeys(({ type, code }) => {
+    if (type === "down") press(code, false, isCapturing());
+    else held.delete(code);
+  });
+
   return {
     isDown: (code) => held.has(code),
     // `delete` devuelve true solo si la pulsación estaba pendiente.
@@ -70,6 +82,7 @@ export function createKeyboard(
     clear,
     destroy: () => {
       listeners.abort();
+      unsubscribe();
       clear();
     },
   };

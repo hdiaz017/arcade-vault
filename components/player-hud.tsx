@@ -17,7 +17,7 @@ export default function Hud(props: Props) {
   const { name, score, lives, level, extra, paused, gameId } = props;
   return (
     <div className="player-hud">
-      <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+      <div className="hud-stats">
         <div className="hud-stat">
           <div className="l">Jugador</div>
           <div className="v" style={{ color: "var(--ink)" }}>{name}</div>

@@ -5,11 +5,13 @@ import CrtFrame, { CrtPause } from "@/components/crt-frame";
 import GameCanvas from "@/components/game-canvas";
 import GameOverModal from "@/components/game-over-modal";
 import Hud from "@/components/player-hud";
+import TouchControls from "@/components/touch-controls";
 import { isTextField } from "@/lib/engine/keyboard";
 import { getPlayableMeta } from "@/lib/engine/meta";
 import { getGameFactory } from "@/lib/engine/registry";
 import type { SkinId } from "@/lib/engine/skins";
 import type { GameHandle } from "@/lib/engine/types";
+import { releaseAllVirtualKeys } from "@/lib/engine/virtual-keys";
 import { saveScore } from "@/lib/scores/queries";
 import { canSaveScore } from "@/lib/scores/rules";
 import { useSession } from "@/lib/session";
@@ -21,6 +23,7 @@ type Props = { gameId: string; title: string };
 type SaveState = "idle" | "saving" | "saved" | "error";
 
 const TOUCH_QUERY = "(hover: none) and (pointer: coarse)";
+const TOUCH_PAUSE_HINT = "PULSA REANUDAR"; // en un móvil no hay tecla P
 
 function subscribeTouch(onChange: () => void) {
   const query = window.matchMedia(TOUCH_QUERY);
@@ -30,7 +33,7 @@ function subscribeTouch(onChange: () => void) {
 
 const isTouchDevice = () => window.matchMedia(TOUCH_QUERY).matches;
 
-// En el servidor no se sabe: hasta saberlo no se crea ninguna partida.
+// En el servidor no se sabe: hasta saberlo no se crea ningún juego que dependa de ello.
 const unknownDevice = () => null;
 
 // Un botón con el foco se volvería a activar al pulsar Espacio durante la partida.
@@ -53,8 +56,10 @@ export default function GamePlayer({ gameId, title }: Props) {
     isTouchDevice,
     unknownDevice,
   );
-  const needsTouchNotice = meta.needsKeyboard && touch === true;
-  const playable = !meta.needsKeyboard || touch === false;
+  const playable = !meta.needsKeyboard || touch === false || meta.touch !== undefined;
+  const needsTouchNotice = !playable && touch === true;
+  // Mandos en pantalla: solo en táctil y si el juego los declara.
+  const touchLayout = touch === true ? meta.touch : undefined;
   const gameRef = useRef<GameHandle | null>(null);
   const [snapshot, setSnapshot] = useState(meta.initial);
   const [paused, setPaused] = useState(false);
@@ -70,6 +75,11 @@ export default function GamePlayer({ gameId, title }: Props) {
   useEffect(() => {
     gameRef.current?.setPaused(paused);
   }, [paused]);
+
+  // Con los mandos deshabilitados no llega el `pointerup`: se suelta todo aquí.
+  useEffect(() => {
+    if (paused || over) releaseAllVirtualKeys();
+  }, [paused, over]);
 
   // Cambio de skin en vivo: no reinicia la partida ni quita la pausa.
   useEffect(() => {
@@ -147,7 +157,7 @@ export default function GamePlayer({ gameId, title }: Props) {
   };
 
   return (
-    <div className="av-player fade-in">
+    <div className={`av-player fade-in${touchLayout ? " is-touch" : ""}`}>
       <Hud
         name={name}
         score={snapshot.score}
@@ -160,27 +170,32 @@ export default function GamePlayer({ gameId, title }: Props) {
         onEnd={end}
         skin={skin && { value: skin, onChange: changeSkin }}
       />
-      <CrtFrame title={title}>
-        {playable && (
-          <GameCanvas
-            createGame={createGame}
-            title={title}
-            gameRef={gameRef}
-            skin={skin}
-            onCreate={resetMatchState}
-            onChange={setSnapshot}
-            onGameOver={handleGameOver}
-          />
-        )}
-        {needsTouchNotice && (
-          <div className="crt-content">
-            <div className="pixel neon-yellow" style={{ fontSize: 16, lineHeight: 1.8, padding: 24 }}>
-              {meta.touchNotice}
+      <div className="crt-slot">
+        <CrtFrame title={title}>
+          {playable && (
+            <GameCanvas
+              createGame={createGame}
+              title={title}
+              gameRef={gameRef}
+              skin={skin}
+              onCreate={resetMatchState}
+              onChange={setSnapshot}
+              onGameOver={handleGameOver}
+            />
+          )}
+          {needsTouchNotice && (
+            <div className="crt-content">
+              <div className="pixel neon-yellow" style={{ fontSize: 16, lineHeight: 1.8, padding: 24 }}>
+                {meta.touchNotice}
+              </div>
             </div>
-          </div>
-        )}
-        {paused && !over && <CrtPause hint={meta.pauseHint} />}
-      </CrtFrame>
+          )}
+          {paused && !over && (
+            <CrtPause hint={touch ? TOUCH_PAUSE_HINT : meta.pauseHint} />
+          )}
+        </CrtFrame>
+      </div>
+      {touchLayout && <TouchControls layout={touchLayout} disabled={paused || over} />}
       {finalScore !== null && (
         <GameOverModal
           score={finalScore}

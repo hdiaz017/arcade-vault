@@ -5,6 +5,11 @@ import {
   GOAL_COLS,
   H,
   MAX_DT,
+  POINTS_GOAL,
+  POINTS_ROUND,
+  POINTS_ROW,
+  POINTS_TIME,
+  ROW_START,
   ROUND_TIME,
   ROUND_TIME_MIN,
   ROUND_TIME_STEP,
@@ -14,7 +19,7 @@ import {
 import { drawScene, type Scene } from "./draw";
 import { advanceJump, createFrog, moveLanes, startJump } from "./entities";
 import { buildLanes, updateTurtles } from "./lanes";
-import { getSupport } from "./rules";
+import { checkGoal, getSupport } from "./rules";
 import type { Direction } from "./types";
 import { createKeyboard, type KeyboardState } from "@/lib/engine/keyboard";
 import type { CreateGame, GameSnapshot } from "@/lib/engine/types";
@@ -25,6 +30,7 @@ type GameState = Scene & {
   phase: Phase;
   elapsed: number; // s de la ronda en curso (ciclo de las tortugas)
   pendingDir: Direction | null; // salto pedido mientras la rana aún salta
+  bestRow: number; // fila más alta (índice menor) alcanzada en la ronda
 };
 
 /** Segundos de una ronda: baja `ROUND_TIME_STEP` por nivel hasta `ROUND_TIME_MIN`. */
@@ -46,7 +52,42 @@ function createState(): GameState {
     timeMax,
     elapsed: 0,
     pendingDir: null,
+    bestRow: ROW_START,
   };
+}
+
+/** Devuelve la rana a la salida y reinicia el temporizador de la ronda en curso. */
+function respawn(state: GameState) {
+  state.frog = createFrog();
+  state.pendingDir = null;
+  state.timeLeft = state.timeMax;
+  state.elapsed = 0;
+}
+
+/** Ronda completa: +200 y siguiente nivel con bocas vacías, carriles más rápidos y menos tiempo. */
+function completeRound(state: GameState) {
+  state.score += POINTS_ROUND;
+  state.level += 1;
+  state.lanes = buildLanes(state.level);
+  state.goals = GOAL_COLS.map(() => false);
+  state.timeMax = roundTime(state.level);
+  state.bestRow = ROW_START;
+  respawn(state);
+}
+
+/** Puntúa las filas nuevas y resuelve la llegada a una boca; se llama al aterrizar. */
+function resolveLanding(state: GameState) {
+  const { frog } = state;
+  if (frog.row < state.bestRow) {
+    state.score += (state.bestRow - frog.row) * POINTS_ROW;
+    state.bestRow = frog.row;
+  }
+  const goal = checkGoal(frog, state.goals);
+  if (goal?.kind !== "goal") return;
+  state.goals[goal.index] = true;
+  state.score += POINTS_GOAL + Math.floor(state.timeLeft) * POINTS_TIME;
+  if (state.goals.every(Boolean)) completeRound(state);
+  else respawn(state);
 }
 
 const KEY_DIRECTIONS: [string, Direction][] = [
@@ -72,14 +113,15 @@ function update(state: GameState, dt: number, keys: KeyboardState) {
   updateTurtles(state.lanes, state.elapsed);
 
   readInput(state, keys);
-  const { frog } = state;
-  if (!frog.animating && state.pendingDir) {
-    startJump(frog, state.pendingDir);
+  if (!state.frog.animating && state.pendingDir) {
+    startJump(state.frog, state.pendingDir);
     state.pendingDir = null;
   }
-  if (frog.animating) advanceJump(frog, dt);
+  if (state.frog.animating && advanceJump(state.frog, dt)) resolveLanding(state);
 
   // En el río, la rana viaja con el tronco o las tortugas que la sostienen.
+  // Se lee `state.frog` de nuevo: `resolveLanding` puede haberla devuelto a la salida.
+  const { frog } = state;
   if (!frog.animating) {
     const support = getSupport(frog, state.lanes);
     if (support) frog.col += support.lane.speed * support.lane.dir * dt;

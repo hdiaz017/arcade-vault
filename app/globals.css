@@ -643,6 +643,58 @@ a { color: inherit; text-decoration: none; }
 /* juego real: el canvas de 800×600 escala al tamaño de la pantalla */
 .game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
 
+/* ===== mandos táctiles: panel de máquina arcade ===== */
+.touch-controls,
+.touch-controls * {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.touch-controls { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; }
+.touch-group { display: flex; align-items: flex-end; gap: 10px; }
+.touch-group.right { margin-left: auto; }
+/* tres direcciones (Tetris): cruceta con la tercera debajo */
+.touch-group:has(> :nth-child(3)) { display: grid; grid-template-columns: auto auto; justify-items: center; gap: 8px; }
+.touch-group > :nth-child(3) { grid-column: 1 / -1; }
+/* el segundo pulsador sube, siguiendo el arco del pulgar */
+.touch-group.right > :nth-child(2) { margin-bottom: 18px; }
+
+.touch-key {
+  --key: var(--cyan);
+  --key-base: #00666e;
+  width: clamp(58px, 16vw, 68px);
+  aspect-ratio: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 2px solid var(--key);
+  border-radius: 14px;
+  color: var(--key);
+  background: radial-gradient(circle at 50% 38%, var(--bg-2) 0 35%, var(--bg-3) 70%);
+  box-shadow: 0 6px 0 var(--key-base), inset 0 0 10px rgba(0,0,0,0.6);
+  font-size: 22px;
+  line-height: 1;
+}
+.touch-key.action {
+  --key: var(--magenta);
+  --key-base: #6e0030;
+  width: clamp(64px, 18vw, 76px);
+  border-radius: 50%;
+  font-size: 8px;
+  letter-spacing: 0;
+}
+.touch-key[data-pressed="true"] {
+  transform: translateY(4px);
+  background: var(--key);
+  color: var(--bg);
+  box-shadow: 0 2px 0 var(--key-base), 0 0 22px var(--key), 0 0 6px var(--key);
+}
+.touch-key:disabled { opacity: 0.45; filter: saturate(0.45); pointer-events: none; }
+.touch-key:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
+
 /* game over modal */
 .modal-bd {
   position: fixed; inset: 0; z-index: 80;

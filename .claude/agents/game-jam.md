@@ -69,6 +69,7 @@ Diseña en este orden y anota cada elección para Decisions:
 - Sin assets por defecto (todo dibujado en el canvas). Si el tema lo exige, assets propios en `public/games/<id>/`, nunca copiados de juegos existentes, y documentados como en el SPEC 08.
 - Sin sonido salvo que el tema lo pida; si entra, con las reglas de sonido del SPEC 08.
 - Estética arcade/CRT coherente con la plataforma.
+- Tres skins como mínimo: `clasico` (por defecto), `neon` y `retro`, con paletas en hex, fondo oscuro y contraste ≥ 4,5:1 en textos y ≥ 3:1 en elementos de juego. Sigue el contrato de skins de `.claude/agents/skin-designer.md` (sección 2) y, si `lib/engine/skins.ts` existe, lee el código real y pon `skins: true` en la entrada de `meta.ts`. No escribas en `references/games-with-skin.md`: lo mantiene `skin-designer`.
 - Esfuerzo realista: el motor cabe en `lib/<id>/` con constantes, entidades, dibujo y engine, como los juegos actuales.
 
 ## 5. Estructura del spec

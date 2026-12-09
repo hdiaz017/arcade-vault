@@ -43,7 +43,17 @@ Subagent in `.claude/agents/game-jam.md`: given a **theme**, it autonomously des
 - Only writes the spec and `.claude/agent-memory/game-jam/MEMORY.md` (themes and ids already used). No code, no Supabase writes, does not touch `references/` (not even `suggested-games.md`).
 - Implement with `/spec-impl`, passing the full path `specs/game-jam/<game-id>/spec.md`.
 
-Always use `/frontend-design` to design the UI. Visual reference templates are in `references/templates/`; original game sources to port are in `references/started-games/`. Never modify `references/`, except `references/suggested-games.md` (maintained by `game-planner`).
+### Agent: `skin-designer`
+
+Subagent in `.claude/agents/skin-designer.md` that makes sure every playable game has at least three skins — `clasico` (default, today's look unchanged), `neon` and `retro` — all on a dark background with checked WCAG contrast (≥ 4.5:1 canvas text, ≥ 3:1 game elements).
+
+- **One game per run, only the one the user names** (an id from `lib/engine/registry.ts`); with no game, several or "all", it only shows the status and asks for one.
+- Unlike the other agents it **writes code directly** (no spec): audits that game, creates the shared skin infrastructure if missing, writes `lib/<id>/skins.ts` palettes, wires them into the engine and sets `skins: true` in `meta.ts`, then runs `pnpm lint` and `pnpm build`. It never commits and stops on `main`.
+- Skin contract (section 2 of the agent): `lib/engine/skins.ts` (`SkinId`, `DEFAULT_SKIN`), optional `options.skin` in `CreateGame` and optional `GameHandle.setSkin` (required when `meta.skins` is `true`), per-game `lib/<id>/skins.ts`, player preference in `localStorage` (`av_skin_<gameId>`, `lib/skin-preference.ts`) and a CLÁSICO / NEÓN / RETRO selector in the player HUD shown only for games with `skins: true`.
+- Log: `references/games-with-skin.md` — infrastructure status, summary table per game (`pendiente → en curso → completo`) and one detail entry per game (palettes, contrast, notes). The agent updates it on every run; keep it in sync with `meta.skins`.
+- Memory: `.claude/agent-memory/skin-designer/MEMORY.md` (shared `neon`/`retro` palettes, learnings).
+
+Always use `/frontend-design` to design the UI. Visual reference templates are in `references/templates/`; original game sources to port are in `references/started-games/`. Never modify `references/`, except `references/suggested-games.md` (maintained by `game-planner`) and `references/games-with-skin.md` (maintained by `skin-designer`).
 
 ## Next.js version warning
 

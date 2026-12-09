@@ -61,12 +61,18 @@ const META = {
     touch: { left: LEFT, right: RIGHT },
   },
   frogger: {
-    controls: "TECLADO",
+    controls: "TECLADO / TÁCTIL",
     initial: { score: 0, level: 1, lives: FROGGER_LIVES },
     pauseHint: "PULSA REANUDAR O LA TECLA P",
     needsKeyboard: true,
     touchNotice: "ESTE JUEGO NECESITA TECLADO",
-    skins: false,
+    skins: true,
+    touch: {
+      up: { code: "ArrowUp", ariaLabel: "Saltar arriba" },
+      down: { code: "ArrowDown", ariaLabel: "Saltar abajo" },
+      left: { code: "ArrowLeft", ariaLabel: "Saltar a la izquierda" },
+      right: { code: "ArrowRight", ariaLabel: "Saltar a la derecha" },
+    },
   },
 } satisfies Record<string, PlayableMeta>;
 

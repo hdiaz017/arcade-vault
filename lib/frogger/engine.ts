@@ -20,8 +20,10 @@ import { drawScene, type Scene } from "./draw";
 import { advanceJump, createFrog, moveLanes, startJump } from "./entities";
 import { buildLanes, isRiverRow, updateTurtles } from "./lanes";
 import { checkGoal, checkRoadCollision, getSupport, isOutOfBounds } from "./rules";
+import { FROGGER_SKINS, type FroggerPalette } from "./skins";
 import type { Direction } from "./types";
 import { createKeyboard, type KeyboardState } from "@/lib/engine/keyboard";
+import { DEFAULT_SKIN, type SkinId } from "@/lib/engine/skins";
 import type { CreateGame, GameSnapshot } from "@/lib/engine/types";
 
 type Phase = "playing" | "gameover";
@@ -157,7 +159,7 @@ function update(state: GameState, dt: number, keys: KeyboardState) {
 }
 
 /** Crea una partida sobre `canvas`. Quien la crea debe llamar a `destroy` al terminar. */
-export const createFroggerGame: CreateGame = (canvas, callbacks) => {
+export const createFroggerGame: CreateGame = (canvas, callbacks, options) => {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("No se pudo obtener el contexto 2D del canvas");
   const ctx: CanvasRenderingContext2D = context;
@@ -167,6 +169,7 @@ export const createFroggerGame: CreateGame = (canvas, callbacks) => {
   canvas.height = H;
 
   let state = createState();
+  let palette: FroggerPalette = FROGGER_SKINS[options?.skin ?? DEFAULT_SKIN];
   let paused = false;
   let destroyed = false;
   let frame = 0;
@@ -177,7 +180,7 @@ export const createFroggerGame: CreateGame = (canvas, callbacks) => {
   const isInProgress = () => !paused && state.phase === "playing";
   const keys = createKeyboard(isInProgress);
 
-  const render = () => drawScene(ctx, state);
+  const render = () => drawScene(ctx, state, palette);
 
   /** Avisa a quien usa el motor solo de lo que ha cambiado. */
   function notify() {
@@ -251,6 +254,13 @@ export const createFroggerGame: CreateGame = (canvas, callbacks) => {
     notify();
   }
 
+  /** Solo cambia los colores; si el bucle está parado (pausa o fin) repinta el frame. */
+  function setSkin(skin: SkinId) {
+    if (destroyed) return;
+    palette = FROGGER_SKINS[skin];
+    if (!isInProgress()) render();
+  }
+
   function destroy() {
     destroyed = true;
     stop();
@@ -261,5 +271,5 @@ export const createFroggerGame: CreateGame = (canvas, callbacks) => {
   notify();
   start();
 
-  return { setPaused, end, restart, destroy };
+  return { setPaused, end, restart, destroy, setSkin };
 };

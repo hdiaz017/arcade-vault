@@ -23,4 +23,6 @@ Definidas con ASTEROIDS (2026-12-08). Reutilizarlas en los siguientes juegos:
 - Medir también contra el fondo del pozo/zona de juego si es más claro que `bg` (es donde se ven las piezas).
 - Sprites (ARKANOID): recolorear con `getImageData` una vez por skin a una rampa sombra/cuerpo/brillo por luminosidad (percentiles 5–95 por zona); `neon` degradado, `retro` 3 pasos + alfa duro. Caché `Map<SkinId, …>` en el cierre del motor. Las sombras de rampa son decorativas; medir el cuerpo. Neon ladrillos gris: `#8a8fb5` (6,46:1).
 - Si los elementos son del mismo tipo (ladrillos que valen igual), en retro basta alternar 2 grupos por luminosidad: no hace falta patrón.
+- Juegos con zonas de fondo (FROGGER: río, carretera, zonas seguras): medir cada elemento contra la zona donde se pinta y también al jugador contra las plataformas que pisa (tronco, tortuga). Neon: #ff8a00/#c04dff quedan < 3:1 bajo la rana #00ff88; usar #c25500 / #a83cff (≥ 3,3:1 con la rana, ≥ 3,8:1 con el río #061a33).
+- Para el jugador en retro sirve el tono más claro (#c8ffd6) con plataformas en #1f9f45 (3,07:1).
 - Puede haber otro skin-designer en paralelo con otro juego: releer `meta.ts`/`games-with-skin.md`/MEMORY justo antes y hacer ediciones pequeñas.

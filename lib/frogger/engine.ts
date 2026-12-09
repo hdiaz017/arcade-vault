@@ -18,8 +18,8 @@ import {
 } from "./constants";
 import { drawScene, type Scene } from "./draw";
 import { advanceJump, createFrog, moveLanes, startJump } from "./entities";
-import { buildLanes, updateTurtles } from "./lanes";
-import { checkGoal, getSupport } from "./rules";
+import { buildLanes, isRiverRow, updateTurtles } from "./lanes";
+import { checkGoal, checkRoadCollision, getSupport, isOutOfBounds } from "./rules";
 import type { Direction } from "./types";
 import { createKeyboard, type KeyboardState } from "@/lib/engine/keyboard";
 import type { CreateGame, GameSnapshot } from "@/lib/engine/types";
@@ -64,6 +64,17 @@ function respawn(state: GameState) {
   state.elapsed = 0;
 }
 
+/** La rana muere: resta una vida y vuelve a la salida; sin vidas, termina la partida. */
+function killFrog(state: GameState) {
+  state.lives -= 1;
+  if (state.lives <= 0) {
+    state.lives = 0;
+    state.phase = "gameover";
+  } else {
+    respawn(state);
+  }
+}
+
 /** Ronda completa: +200 y siguiente nivel con bocas vacías, carriles más rápidos y menos tiempo. */
 function completeRound(state: GameState) {
   state.score += POINTS_ROUND;
@@ -83,6 +94,7 @@ function resolveLanding(state: GameState) {
     state.bestRow = frog.row;
   }
   const goal = checkGoal(frog, state.goals);
+  if (goal?.kind === "death") killFrog(state); // boca ya ocupada o muro entre bocas
   if (goal?.kind !== "goal") return;
   state.goals[goal.index] = true;
   state.score += POINTS_GOAL + Math.floor(state.timeLeft) * POINTS_TIME;
@@ -104,6 +116,18 @@ function readInput(state: GameState, keys: KeyboardState) {
   }
 }
 
+/**
+ * Muerte de la rana quieta: vehículo, agua (sin tronco ni tortuga visible) o arrastrada
+ * fuera del mapa. Durante el salto no cuenta: se resuelve al aterrizar.
+ */
+function isFrogDead(state: GameState): boolean {
+  const { frog, lanes } = state;
+  if (frog.animating) return false;
+  if (checkRoadCollision(frog, lanes)) return true;
+  if (isRiverRow(frog.row)) return getSupport(frog, lanes) === null || isOutOfBounds(frog);
+  return false;
+}
+
 /** Avanza la partida `dt` segundos. */
 function update(state: GameState, dt: number, keys: KeyboardState) {
   if (state.phase !== "playing") return;
@@ -121,6 +145,7 @@ function update(state: GameState, dt: number, keys: KeyboardState) {
 
   // En el río, la rana viaja con el tronco o las tortugas que la sostienen.
   // Se lee `state.frog` de nuevo: `resolveLanding` puede haberla devuelto a la salida.
+  if (state.phase !== "playing") return;
   const { frog } = state;
   if (!frog.animating) {
     const support = getSupport(frog, state.lanes);
@@ -128,6 +153,7 @@ function update(state: GameState, dt: number, keys: KeyboardState) {
   }
 
   state.timeLeft = Math.max(0, state.timeLeft - dt);
+  if (isFrogDead(state) || state.timeLeft <= 0) killFrog(state);
 }
 
 /** Crea una partida sobre `canvas`. Quien la crea debe llamar a `destroy` al terminar. */

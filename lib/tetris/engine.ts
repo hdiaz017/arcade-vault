@@ -26,7 +26,9 @@ import {
   W,
 } from "./constants";
 import { draw } from "./draw";
+import { TETRIS_SKINS, type TetrisPalette } from "./skins";
 import { createKeyboard } from "@/lib/engine/keyboard";
+import { DEFAULT_SKIN, type SkinId } from "@/lib/engine/skins";
 import type { CreateGame } from "@/lib/engine/types";
 
 type Phase = "playing" | "gameover";
@@ -166,7 +168,7 @@ function update(state: GameState, queue: KeyPress[], dt: number) {
  * Crea una partida sobre `canvas` y la pone en marcha.
  * Quien la crea debe llamar a `destroy` cuando deje de usarla.
  */
-export const createTetrisGame: CreateGame = (canvas, callbacks) => {
+export const createTetrisGame: CreateGame = (canvas, callbacks, options) => {
   const context = canvas.getContext("2d");
   if (!context) throw new Error("No se pudo obtener el contexto 2D del canvas");
   const ctx: CanvasRenderingContext2D = context;
@@ -176,6 +178,7 @@ export const createTetrisGame: CreateGame = (canvas, callbacks) => {
   canvas.height = H;
 
   let state = createState();
+  let palette: TetrisPalette = TETRIS_SKINS[options?.skin ?? DEFAULT_SKIN];
   let paused = false;
   let destroyed = false;
   let frame = 0;
@@ -226,7 +229,7 @@ export const createTetrisGame: CreateGame = (canvas, callbacks) => {
       finish();
       return;
     }
-    draw(ctx, state);
+    draw(ctx, state, palette);
     notify();
   }
 
@@ -246,7 +249,7 @@ export const createTetrisGame: CreateGame = (canvas, callbacks) => {
     paused = false;
     stop();
     clearInput();
-    draw(ctx, state);
+    draw(ctx, state, palette);
     notify();
   }
 
@@ -270,9 +273,16 @@ export const createTetrisGame: CreateGame = (canvas, callbacks) => {
     reported = null;
     gameOverReported = false;
     clearInput();
-    draw(ctx, state);
+    draw(ctx, state, palette);
     start();
     notify();
+  }
+
+  /** Solo cambia los colores; en pausa repinta el frame congelado. */
+  function setSkin(skin: SkinId) {
+    if (destroyed) return;
+    palette = TETRIS_SKINS[skin];
+    if (paused) draw(ctx, state, palette);
   }
 
   function destroy() {
@@ -283,9 +293,9 @@ export const createTetrisGame: CreateGame = (canvas, callbacks) => {
     queue.length = 0;
   }
 
-  draw(ctx, state);
+  draw(ctx, state, palette);
   start();
   notify();
 
-  return { setPaused, end, restart, destroy };
+  return { setPaused, end, restart, destroy, setSkin };
 };

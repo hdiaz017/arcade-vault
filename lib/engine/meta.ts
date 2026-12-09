@@ -29,7 +29,7 @@ const META = {
     pauseHint: "PULSA REANUDAR O LA TECLA P",
     needsKeyboard: true,
     touchNotice: "ESTE JUEGO NECESITA TECLADO",
-    skins: false,
+    skins: true,
   },
   arkanoid: {
     controls: "TECLADO / RATÓN",
@@ -37,7 +37,7 @@ const META = {
     pauseHint: "PULSA REANUDAR O LA TECLA P",
     needsKeyboard: true,
     touchNotice: "ESTE JUEGO NECESITA TECLADO O RATÓN",
-    skins: false,
+    skins: true,
   },
 } satisfies Record<string, PlayableMeta>;
 

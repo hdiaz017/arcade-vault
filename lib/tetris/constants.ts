@@ -40,31 +40,18 @@ export const START_DROP_INTERVAL_MS = 1000;
 export const DROP_INTERVAL_STEP_MS = 90; // lo que se acelera cada nivel
 export const MIN_DROP_INTERVAL_MS = 100;
 
-// Colores (tema oscuro del original)
-export const PIECE_COLORS: readonly string[] = [
-  "transparent", // 0: celda vacía
-  "#4dd0e1", // I
-  "#ffd54f", // O
-  "#ba68c8", // T
-  "#81c784", // S
-  "#e57373", // Z
-  "#90caf9", // J
-  "#ffb74d", // L
-  "#9e9e9e", // tuerca
-];
-export const COLOR_BG = "#0f0f17";
-export const COLOR_WELL = "#1a1a25";
-export const COLOR_BORDER = "#2a2a3a";
-export const COLOR_GRID = "#22222e";
-export const COLOR_HIGHLIGHT = "rgba(255,255,255,0.12)";
-export const COLOR_LABEL = "#555570";
-export const COLOR_CONTROLS = "#888";
+// Los colores viven en ./skins.ts (una paleta por skin).
 
 // Bloques y cuadrícula
 export const GRID_LINE_WIDTH = 0.5;
 export const BLOCK_MARGIN = 1;
 export const HIGHLIGHT_HEIGHT = 4;
 export const GHOST_ALPHA = 0.2;
+// Huecos de los patrones de bloque (skins.ts), en px desde el borde del bloque.
+export const HOLLOW_INSET = 5; // marco
+export const DOT_INSET = 10; // hueco central
+export const BAR_INSET = 5; // ranura: margen lateral
+export const BAR_HEIGHT = 6; // ranura: alto, centrada en vertical
 
 // Pozo: centrado en el lienzo
 export const WELL_X = (W - COLS * BLOCK) / 2;

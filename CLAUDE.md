@@ -53,7 +53,16 @@ Subagent in `.claude/agents/skin-designer.md` that makes sure every playable gam
 - Log: `references/games-with-skin.md` — infrastructure status, summary table per game (`pendiente → en curso → completo`) and one detail entry per game (palettes, contrast, notes). The agent updates it on every run; keep it in sync with `meta.skins`.
 - Memory: `.claude/agent-memory/skin-designer/MEMORY.md` (shared `neon`/`retro` palettes, learnings).
 
-Always use `/frontend-design` to design the UI. Visual reference templates are in `references/templates/`; original game sources to port are in `references/started-games/`. Never modify `references/`, except `references/suggested-games.md` (maintained by `game-planner`) and `references/games-with-skin.md` (maintained by `skin-designer`).
+### Agent: `mobile-porter`
+
+Subagent in `.claude/agents/mobile-porter.md` that ports **one new game** to touch devices, applying the SPEC 09 contract (fixed d-pad + `B`/`A` pad pressing virtual keys). Only for games without `touch` in `meta.ts` (the ones coming out of `/nuevo-juego` or `game-jam`); ASTEROIDS, TETRIS and ARKANOID are already done.
+
+- **One game per run, only the one the user names**; with no game, several, "all", an already-ported or not-yet-implemented game, it only shows the status and asks.
+- Writes code directly (no spec): audits how the engine reads input (must go through `createKeyboard`, by `event.code`), maps actions to the six fixed slots, declares `touch` and the `controls` label in `meta.ts`, adds `pointermove`/`pointerdown` if the game uses the mouse, then runs `pnpm lint` and `pnpm build`. It never touches the pad components, the touch layout CSS or game rules, never commits and stops on `main`. If an action doesn't fit the six slots it reports it and proposes a spec.
+- Log: `references/mobile-porting.md` — summary table per game (`pendiente → en curso → completo | bloqueado`) and one detail entry per game. Keep it in sync with `meta.touch`.
+- Memory: `.claude/agent-memory/mobile-porter/MEMORY.md`.
+
+Always use `/frontend-design` to design the UI. Visual reference templates are in `references/templates/`; original game sources to port are in `references/started-games/`. Never modify `references/`, except `references/suggested-games.md` (maintained by `game-planner`), `references/games-with-skin.md` (maintained by `skin-designer`) and `references/mobile-porting.md` (maintained by `mobile-porter`).
 
 ## Next.js version warning
 

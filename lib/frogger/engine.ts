@@ -14,6 +14,7 @@ import {
 import { drawScene, type Scene } from "./draw";
 import { advanceJump, createFrog, moveLanes, startJump } from "./entities";
 import { buildLanes, updateTurtles } from "./lanes";
+import { getSupport } from "./rules";
 import type { Direction } from "./types";
 import { createKeyboard, type KeyboardState } from "@/lib/engine/keyboard";
 import type { CreateGame, GameSnapshot } from "@/lib/engine/types";
@@ -77,6 +78,12 @@ function update(state: GameState, dt: number, keys: KeyboardState) {
     state.pendingDir = null;
   }
   if (frog.animating) advanceJump(frog, dt);
+
+  // En el río, la rana viaja con el tronco o las tortugas que la sostienen.
+  if (!frog.animating) {
+    const support = getSupport(frog, state.lanes);
+    if (support) frog.col += support.lane.speed * support.lane.dir * dt;
+  }
 
   state.timeLeft = Math.max(0, state.timeLeft - dt);
 }

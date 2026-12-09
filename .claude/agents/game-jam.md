@@ -55,7 +55,7 @@ Diseña en este orden y anota cada elección para Decisions:
    - Categoría de `GameCategory` y color de `GameColor`. Prioriza lo que menos se use en el catálogo, si encaja con el juego.
    - `short` (una frase) y `long` (tres o cuatro frases), como en 07/08. `best` y `plays` de muestra, coherentes con el rango de puntuación.
 3. **Bucle de juego:** objetivo, reglas, condiciones de fin (derrota y, si la hay, victoria), niveles y vidas.
-4. **Controles:** teclado por `event.code`, `KeyP` para pausa (lo gestiona el reproductor), comportamiento en táctil (`needsKeyboard` y texto del aviso).
+4. **Controles:** teclado por `event.code`, `KeyP` para pausa (lo gestiona el reproductor), comportamiento en táctil: o bien el reparto del mando fijo (`touch` de `meta.ts`: cruceta `up/left/right/down` y botones `B`/`A`, con los `code` que lee el motor; los huecos sin uso quedan deshabilitados), o bien `needsKeyboard` y el texto del aviso si no se declara `touch`.
 5. **Valores numéricos:** lienzo, tamaños, velocidades en px/s, tiempos en ms, puntos, multiplicadores, probabilidades, curva de dificultad, delta máximo de 50 ms por frame.
 6. **Aspecto:** fondo, paleta en hex, tipografías del canvas, posiciones de cada elemento dibujado, y la portada `.cover-<id>` en CSS puro, con lo importante centrado porque las portadas recortan a 4:3, 16:10 y 1:1.
 7. **Puntuación:** entero entre 1 y 10 000 000 donde gana el mayor. Calcula el rango posible. Si no encaja, aplica "Puntuación que no encaja" de `supabase.md` sin cambiar el esquema.
@@ -94,7 +94,7 @@ Rellena `spec-juego.md` respetando las secciones y reglas globales de `template.
 - **Scope:** In y Out of scope, una viñeta por mecánica, con los puntos fijos de la plantilla (ficha, portada, HUD, modal, pausa, táctil, etiqueta de controles, migración, leaderboard). Out of scope incluye las ampliaciones obvias que descartas.
 - **Data model**, con estas subsecciones cuando apliquen:
    - **Catálogo:** objeto `Game` completo para el final de `GAMES` y descripción de `.cover-<id>`.
-   - **Motor:** `export const create<Juego>Game: CreateGame;` en `lib/<id>/engine.ts`, snapshot inicial, tabla de la entrada en `lib/engine/meta.ts` (`controls`, `initial`, `pauseHint`, `needsKeyboard`, `touchNotice`) y campos del estado de una partida.
+   - **Motor:** `export const create<Juego>Game: CreateGame;` en `lib/<id>/engine.ts`, snapshot inicial, tabla de la entrada en `lib/engine/meta.ts` (`controls`, `initial`, `pauseHint`, `needsKeyboard`, `touchNotice` y, si se juega en táctil, `touch: TouchLayout`) y campos del estado de una partida.
    - **Controles:** tabla de teclas (`event.code`), acción y si se repite al mantener.
    - **Valores de jugabilidad:** tabla con todos los números. Donde 07/08 dicen "sale de `game.js`", indica "diseño propio".
    - **Niveles:** tabla si hay niveles distintos.

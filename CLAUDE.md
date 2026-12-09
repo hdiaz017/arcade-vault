@@ -81,8 +81,9 @@ This is Next.js 16.4 / React 19.3, with breaking changes from what you may know.
 A game is shown only if it is in **all three**: the `games` table, `lib/games.ts` (card text/cover), and `lib/engine/meta.ts` (playable metadata). `lib/catalog.ts` joins them.
 
 - Engine contract: `lib/engine/types.ts` — `CreateGame(canvas, { onChange, onGameOver }) => GameHandle` (`setPaused`, `end`, `restart`, `destroy`); the engine reports a `GameSnapshot` (score, level, lives or `null`, optional `extra`).
-- `lib/engine/meta.ts` (server-safe, no engines) holds controls, initial HUD, pause hint and touch notice; `lib/engine/registry.ts` (client-only) maps id → factory and is typed to have exactly the same ids.
+- `lib/engine/meta.ts` (server-safe, no engines) holds controls, initial HUD, pause hint, touch notice and the optional `touch` layout; `lib/engine/registry.ts` (client-only) maps id → factory and is typed to have exactly the same ids.
 - Shared keyboard helper: `lib/engine/keyboard.ts` (`isDown`, one-shot `pressed`, by `event.code`).
+- Touch: `PlayableMeta.touch?: TouchLayout` (`lib/engine/touch.ts`) declares which `event.code` each slot of the fixed on-screen pad presses: d-pad `up/down/left/right` plus `b` and `a`; unused slots render disabled. `components/touch-controls.tsx` presses virtual keys through the bus in `lib/engine/virtual-keys.ts`, which `createKeyboard` listens to, so engines don't change. A game is playable on touch devices (`(hover: none) and (pointer: coarse)`) if `!needsKeyboard || touch === false || touch` is declared; otherwise it shows `touchNotice`. The touch player layout (`.av-player.is-touch`) fills `100dvh` and hides navbar and footer.
 - Each game lives in `lib/<id>/` (constants, engine, draw, entities…); assets in `public/games/<id>/`.
 - React side: `components/game-player.tsx` (HUD, pause, FIN, game-over modal with score saving, touch notice) wraps `components/game-canvas.tsx`. Leaderboards: `components/leaderboard.tsx` (detail) and `components/hall-client.tsx` (Salón).
 

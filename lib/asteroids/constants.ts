@@ -57,8 +57,4 @@ export const POWERUP_DROP_CHANCE = 0.15;
 export const POWERUP_GUARANTEED_KILLS = 5;
 export const TRIPLE_SPREAD = 0.18;
 
-// Colores del original
-export const COLOR_BG = "#000";
-export const COLOR_LINE = "#fff";
-export const COLOR_FLAME = "rgba(255, 130, 0, 0.85)";
-export const COLOR_POWERUP = "#0ff";
+// Los colores viven en skins.ts (el skin `clasico` son los del original).

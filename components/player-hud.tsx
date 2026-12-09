@@ -1,4 +1,6 @@
 import Link from "next/link";
+import SkinPicker from "@/components/skin-picker";
+import type { SkinId } from "@/lib/engine/skins";
 import type { GameSnapshot } from "@/lib/engine/types";
 
 type Props = GameSnapshot & {
@@ -7,6 +9,8 @@ type Props = GameSnapshot & {
   gameId: string;
   onTogglePause: () => void;
   onEnd: () => void;
+  /** Solo en juegos con skins: sin él no se muestra el selector. */
+  skin?: { value: SkinId; onChange: (skin: SkinId) => void };
 };
 
 export default function Hud(props: Props) {
@@ -40,6 +44,7 @@ export default function Hud(props: Props) {
         </div>
       </div>
       <div className="hud-actions">
+        {props.skin && <SkinPicker skin={props.skin.value} onChange={props.skin.onChange} />}
         <button type="button" className="btn yellow" onClick={props.onTogglePause}>
           {paused ? "REANUDAR" : "PAUSA"}
         </button>

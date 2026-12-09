@@ -8,10 +8,12 @@ import Hud from "@/components/player-hud";
 import { isTextField } from "@/lib/engine/keyboard";
 import { getPlayableMeta } from "@/lib/engine/meta";
 import { getGameFactory } from "@/lib/engine/registry";
+import type { SkinId } from "@/lib/engine/skins";
 import type { GameHandle } from "@/lib/engine/types";
 import { saveScore } from "@/lib/scores/queries";
 import { canSaveScore } from "@/lib/scores/rules";
 import { useSession } from "@/lib/session";
+import { setSkinPreference, useSkinPreference } from "@/lib/skin-preference";
 import { createClient } from "@/lib/supabase/client";
 
 type Props = { gameId: string; title: string };
@@ -43,6 +45,9 @@ export default function GamePlayer({ gameId, title }: Props) {
   if (!meta || !createGame) throw new Error(`El juego "${gameId}" no es jugable`);
 
   const user = useSession();
+  const storedSkin = useSkinPreference(gameId);
+  // Los juegos sin skins no reciben skin: se crean y se ven como siempre.
+  const skin = meta.skins ? storedSkin : undefined;
   const touch = useSyncExternalStore<boolean | null>(
     subscribeTouch,
     isTouchDevice,
@@ -65,6 +70,16 @@ export default function GamePlayer({ gameId, title }: Props) {
   useEffect(() => {
     gameRef.current?.setPaused(paused);
   }, [paused]);
+
+  // Cambio de skin en vivo: no reinicia la partida ni quita la pausa.
+  useEffect(() => {
+    if (skin) gameRef.current?.setSkin?.(skin);
+  }, [skin]);
+
+  const changeSkin = (value: SkinId) => {
+    releaseFocus();
+    setSkinPreference(gameId, value);
+  };
 
   // Tecla P y pausa automática; sin partida en curso no hacen nada.
   useEffect(() => {
@@ -143,6 +158,7 @@ export default function GamePlayer({ gameId, title }: Props) {
         gameId={gameId}
         onTogglePause={togglePause}
         onEnd={end}
+        skin={skin && { value: skin, onChange: changeSkin }}
       />
       <CrtFrame title={title}>
         {playable && (
@@ -150,6 +166,7 @@ export default function GamePlayer({ gameId, title }: Props) {
             createGame={createGame}
             title={title}
             gameRef={gameRef}
+            skin={skin}
             onCreate={resetMatchState}
             onChange={setSnapshot}
             onGameOver={handleGameOver}

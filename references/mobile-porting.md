@@ -11,6 +11,7 @@ Estados: `pendiente → en curso → completo | bloqueado` (bloqueado = necesita
 | asteroids | ASTEROIDS | ✅ | completo | 2026-12-08 (SPEC 09) |
 | tetris | TETRIS | ✅ | completo | 2026-12-08 (SPEC 09) |
 | arkanoid | ARKANOID | ✅ | completo | 2026-12-08 (SPEC 09) |
+| frogger | FROGGER | ✅ | completo | 2026-12-09 |
 
 ## Detalle por juego
 
@@ -25,3 +26,11 @@ Estados: `pendiente → en curso → completo | bloqueado` (bloqueado = necesita
 - **Archivos tocados:** …
 - **Notas:** decisiones, acciones que no cupieron, canvas no 4:3…
 -->
+
+### frogger — FROGGER
+- **Fecha:** 2026-12-09
+- **Mapeo:** `up` ArrowUp (Saltar arriba) · `down` ArrowDown (Saltar abajo) · `left` ArrowLeft (Saltar a la izquierda) · `right` ArrowRight (Saltar a la derecha) · `b` sin uso · `a` sin uso
+- **Tipo de cada acción:** las cuatro direcciones son un toque (`pressed`): un salto por pulsación; el motor guarda la última dirección pedida mientras la rana salta. Mantener no repite el salto (sin autorrepetición).
+- **Puntero:** no
+- **Archivos tocados:** `lib/engine/meta.ts` (`touch` y `controls: "TECLADO / TÁCTIL"`)
+- **Notas:** el motor ya leía la entrada con `createKeyboard`, así que no se tocó `lib/frogger/`. El canvas es 640×560 (8:7), no 4:3 como el resto; se muestra igual que en escritorio dentro de la pantalla 4:3 del mando. Se deja constancia por si hay que ajustar el layout en un spec aparte.

@@ -23,7 +23,9 @@ Every feature goes through a spec in `specs/NN-slug.md` (Spanish, `**Status:** d
 - `/spec-impl NN-slug` — implements an **approved** spec on branch `spec-NN-slug`. Config in `specs/.spec-config.yml` (`AutoCreateBranch: true`, `AutoCommitSteps: false`).
 - `/nuevo-juego <reference folder | description>` — project skill that writes `specs/NN-juego-<id>.md` for a new game (game + catalog + Supabase registration + leaderboard in one spec). Only writes the spec; implement with `/spec-impl`. Its guides (`plataforma.md`, `supabase.md`, `spec-juego.md`) describe the game platform contract.
 
-Skills live in `.agents/skills/` and are symlinked from `.claude/skills/`. `spec` and `spec-impl` come from `Klerith/fernando-skills` (pinned in `skills-lock.json`); `nuevo-juego` is local to this repo.
+- `/spec-impl-game NN-slug | specs/game-jam/<id>/spec.md` — project skill, same flow as `/spec-impl` for **new-game specs**; once the last step is done it launches, sequentially (never in parallel), the `skin-designer` agent and then `mobile-porter` on that game (the second only runs if the first succeeds). Branch is `spec-NN-slug`, or `spec-game-jam-<id>` for game-jam specs. Nobody commits (except per-step commits if `AutoCommitSteps: true`).
+
+Skills live in `.agents/skills/` and are symlinked from `.claude/skills/`. `spec` and `spec-impl` come from `Klerith/fernando-skills` (pinned in `skills-lock.json`); `nuevo-juego` and `spec-impl-game` are local to this repo.
 
 ### Agent: `game-planner`
 

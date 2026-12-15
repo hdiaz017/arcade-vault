@@ -14,7 +14,7 @@ import type { GameHandle } from "@/lib/engine/types";
 import { releaseAllVirtualKeys } from "@/lib/engine/virtual-keys";
 import { saveScore } from "@/lib/scores/queries";
 import { canSaveScore } from "@/lib/scores/rules";
-import { useSession } from "@/lib/session";
+import { useSession } from "@/lib/auth/session";
 import { setSkinPreference, useSkinPreference } from "@/lib/skin-preference";
 import { createClient } from "@/lib/supabase/client";
 

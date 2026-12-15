@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { DEFAULT_SKIN, isSkinId, type SkinId } from "@/lib/engine/skins";
 
 // Skin elegido por el jugador, uno por juego: `av_skin_<gameId>` en localStorage.
-// Mismo patrón que `lib/session.ts`.
+// Mismo patrón de store de módulo que `lib/auth/session.ts`.
 
 const keyOf = (gameId: string) => `av_skin_${gameId}`;
 const listeners = new Set<() => void>();

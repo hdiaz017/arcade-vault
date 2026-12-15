@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getBestMark, type BestMark } from "@/lib/scores/queries";
-import { useSession } from "@/lib/session";
+import { useSession } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/client";
 import type { ScoreRow } from "@/lib/types";
 

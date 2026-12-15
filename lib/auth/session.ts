@@ -12,7 +12,7 @@ type AuthState = { status: AuthStatus; user: SessionUser | null };
 const LOADING: AuthState = { status: "loading", user: null };
 const GUEST: AuthState = { status: "guest", user: null };
 
-// Store de módulo (mismo patrón que tenía `lib/session.ts`): el snapshot es
+// Store de módulo (useSyncExternalStore): el snapshot es
 // un objeto estable que solo cambia cuando cambia la sesión o el perfil.
 let state: AuthState = LOADING;
 let started = false;

@@ -6,12 +6,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Arcade Vault: an online games platform where players compete for the highest scores. UI copy, specs, code comments and the README are in Spanish; keep new content in Spanish.
 
-Current state (specs 01–09 plus game-jam specs in `specs/game-jam/`: `frogger` (`01-frogger-core.md`, implemented), `voltio` approved and not implemented yet):
+Current state (specs 01–10 plus game-jam specs in `specs/game-jam/`: `frogger` (`01-frogger-core.md`, implemented), `voltio` approved and not implemented yet):
 
-- Screens: Home (`/`), Biblioteca (`/games`), game detail (`/juegos/[id]`), player (`/juegos/[id]/jugar`), Salón de la Fama (`/salon`), About + contact form (`/about`), login (`/auth`).
+- Screens: Home (`/`), Biblioteca (`/games`), game detail (`/juegos/[id]`), player (`/juegos/[id]/jugar`), Salón de la Fama (`/salon`), About + contact form (`/about`), login and accounts (`/auth`, `/auth/nombre`, `/auth/recuperar`, `/auth/nueva-contrasena`).
 - Playable games: **ASTEROIDS**, **TETRIS**, **ARKANOID**, **FROGGER**, each with a Supabase-backed leaderboard.
 - Contact form sends email with Resend through a Server Action (`app/about/actions.ts`, validation in `lib/contact.ts`, honeypot field `website`).
-- "Login" is client-only: `lib/session.ts` stores `{ name }` in `localStorage` (`av_user`) via `useSyncExternalStore`. There is no Supabase Auth yet.
+- Auth is real Supabase Auth (SPEC 10): email + password (email confirmation required), Google and GitHub. Each account has a unique, immutable player name in `profiles.username` (uppercase, `A–Z 0–9 _`, 3–10). Guests can still save scores with a free name, except names reserved by a profile. Details in "Auth" below.
 
 Commands (pnpm): `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm check:supabase` (verifies `.env` credentials against the real project). There is no test suite.
 
@@ -53,11 +53,19 @@ This is Next.js 16.4 / React 19.3, with breaking changes from what you may know.
 
 ### Supabase
 
-- Clients in `lib/supabase/`: `server.ts` (SSR, cookies, per request), `client.ts` (browser), `public.ts` (no session; usable in `use cache`/prerender). Env is read lazily in `env.ts`. Types in `database.types.ts` (regenerate after schema changes).
+- Clients in `lib/supabase/`: `server.ts` (SSR, cookies, per request), `client.ts` (browser), `public.ts` (no session, no cookies; usable in `use cache`/prerender). Public reads (leaderboards, Salón, home ticker) must use `createPublicClient()`: the cookie client reads the session and calls `Date.now()`, which fails prerendering ("Blocking Route") once a user is logged in. Env is read lazily in `env.ts`. Types in `database.types.ts` (regenerate after schema changes).
 - Env vars (`.env`, template in `.env.example`): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (publishable only, never the secret key), `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`.
-- Schema (`supabase/migrations/`): `games(id, title)` and `scores(game_id, player_name 1–10 chars trimmed, score 1–10 000 000)`. RLS: anyone can read; anyone can insert scores (only `game_id, player_name, score`). Each new game is registered with its own migration `insert into public.games`.
-- Queries in `lib/scores/queries.ts` take the client as a parameter, never throw (return `{ ok: false }`), and use a 10 s timeout. Client-side validation mirrors the DB constraints in `lib/scores/rules.ts`.
+- Schema (`supabase/migrations/`): `games(id, title)`, `scores(game_id, player_name 1–10 chars trimmed, score 1–10 000 000, user_id null)` and `profiles(id → auth.users, username unique)`. RLS: anyone can read all three; anyone can insert scores (only `game_id, player_name, score, user_id`, with `user_id` null or `= auth.uid()`); authenticated users insert only their own profile; profiles are never updated or deleted. Each new game is registered with its own migration `insert into public.games`.
+- Queries in `lib/scores/queries.ts` take the client as a parameter, never throw (return `{ ok: false }`; `saveScore` adds `reason: 'name-reserved' | 'error'`), and use a 10 s timeout. Client-side validation mirrors the DB constraints in `lib/scores/rules.ts`.
 - The Supabase MCP server is configured in `.mcp.json`.
+
+### Auth
+
+- `lib/auth/session.ts` (client only): module store + `useSyncExternalStore` fed by `supabase.auth.onAuthStateChange` and a read of `profiles`. `useAuth()` returns `status` (`loading` | `guest` | `needs-name` | `user`) and `user: { id, name }`; `useSession()` is `user` only when status is `user`; `signOut()`, `refreshAuth()`. Rules shared with the DB in `lib/auth/rules.ts`.
+- `proxy.ts` only refreshes the Supabase session cookies (`getClaims()`); it does not query `profiles` or redirect. Page redirects by status happen on the client with `useAuth()`.
+- `app/auth/callback/route.ts` exchanges the `code` (email confirmation, OAuth, password recovery) and sends accounts without a profile to `/auth/nombre`; `next` must be an internal path.
+- DB triggers (security definer): `handle_new_user` creates the profile from `raw_user_meta_data.player_name` (email sign-up only; social logins pick the name in `/auth/nombre`); `check_score_identity` overwrites `player_name` with the profile name when `user_id` is set and rejects reserved names from guests (`nombre_reservado`, `perfil_requerido`).
+- Manual Supabase dashboard config (not versioned): Email provider with *Confirm email* on and minimum password 8; Site URL and Redirect URL `<origin>/auth/callback` (localhost:3000 and production); Google and GitHub providers with their client id/secret, which live only in the dashboard (never in `.env` or the repo). No new env vars.
 
 ### Game platform
 

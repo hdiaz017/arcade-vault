@@ -134,6 +134,22 @@ export default function AuthForm() {
     setBusy(false);
   };
 
+  const oauth = async (provider: "google" | "github") => {
+    if (busy) return;
+    setFieldErrors({});
+    setFormError(null);
+    setBusy(true);
+    const { error } = await createClient().auth.signInWithOAuth({
+      provider,
+      options: { redirectTo: `${window.location.origin}/auth/callback` },
+    });
+    // En éxito el navegador sale hacia el proveedor: no se reactivan los botones.
+    if (error) {
+      setFormError(mapError(error));
+      setBusy(false);
+    }
+  };
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
@@ -325,10 +341,20 @@ export default function AuthForm() {
 
         <div className="auth-divider">O CONTINÚA CON</div>
         <div className="social">
-          <button className="btn ghost" type="button" disabled={busy}>
+          <button
+            className="btn ghost"
+            type="button"
+            disabled={busy}
+            onClick={() => void oauth("google")}
+          >
             ◆ &nbsp;GOOGLE
           </button>
-          <button className="btn ghost" type="button" disabled={busy}>
+          <button
+            className="btn ghost"
+            type="button"
+            disabled={busy}
+            onClick={() => void oauth("github")}
+          >
             ▣ &nbsp;GITHUB
           </button>
         </div>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import HallClient from "@/components/hall-client";
 import { listGames, listTopScores } from "@/lib/scores/queries";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 
 export const metadata: Metadata = { title: "Salón de la Fama" };
 
@@ -17,9 +17,10 @@ function LoadError() {
   );
 }
 
-// Usa cookies() a través del cliente: debe ir dentro de <Suspense>.
+// Lectura pública sin sesión (cliente sin cookies): la sesión de quien visita
+// no interviene y no se lee en el prerenderizado. Va en <Suspense> por la red.
 async function HallData() {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const games = await listGames(supabase);
   if (!games.ok) return <LoadError />;
 

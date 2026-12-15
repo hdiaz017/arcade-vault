@@ -7,6 +7,10 @@ type Props = {
   // Solo para guardado real; la demo no las pasa.
   saving?: boolean;
   error?: boolean;
+  // El nombre pertenece a un jugador registrado (solo invitados).
+  nameReserved?: boolean;
+  // Con sesión el nombre es el del perfil y no se edita.
+  nameLocked?: boolean;
   canSave?: boolean;
   onName: (v: string) => void;
   onSave: () => void;
@@ -14,7 +18,13 @@ type Props = {
 };
 
 export default function GameOverModal(props: Props) {
-  const { saving = false, error = false, canSave = true } = props;
+  const {
+    saving = false,
+    error = false,
+    nameReserved = false,
+    nameLocked = false,
+    canSave = true,
+  } = props;
 
   return (
     <div className="modal-bd">
@@ -32,6 +42,8 @@ export default function GameOverModal(props: Props) {
                 }
                 placeholder="TUS INICIALES"
                 disabled={saving}
+                readOnly={nameLocked}
+                aria-label="Nombre del jugador"
               />
               <button
                 type="button"
@@ -43,6 +55,11 @@ export default function GameOverModal(props: Props) {
                 {saving ? "GUARDANDO…" : "GUARDAR PUNTUACIÓN"}
               </button>
             </div>
+            {nameReserved && (
+              <p className="save-error" role="alert">
+                Ese nombre pertenece a un jugador registrado. Elige otro.
+              </p>
+            )}
             {error && (
               <p className="save-error" role="alert">
                 NO SE PUDO GUARDAR. INTÉNTALO DE NUEVO.

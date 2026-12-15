@@ -22,7 +22,7 @@ export async function createClient() {
           );
         } catch {
           // Un Server Component no puede escribir cookies. El refresco de la
-          // sesión se resolverá con proxy.ts en el spec de autenticación.
+          // sesión lo hace proxy.ts en cada petición.
         }
       },
     },

@@ -13,7 +13,7 @@ import HomeSilhouettes from '@/components/home-silhouettes';
 import MiniCard from '@/components/mini-card';
 import Reveal from '@/components/reveal';
 import { listRecentScores } from '@/lib/scores/queries';
-import { createClient } from '@/lib/supabase/server';
+import { createPublicClient } from "@/lib/supabase/public";
 
 function SectionHead({
    kicker,
@@ -151,10 +151,11 @@ function TickerStatus({ children }: { children: React.ReactNode }) {
    );
 }
 
-// Usa cookies() a través del cliente: debe ir dentro de <Suspense>.
+// Lectura pública sin sesión (cliente sin cookies): la sesión de quien visita
+// no interviene y no se lee en el prerenderizado. Va en <Suspense> por la red.
 async function RecentScores() {
    const games = await getCatalog();
-   const supabase = await createClient();
+   const supabase = createPublicClient();
    const result = await listRecentScores(
       supabase,
       games.map((g) => g.id),

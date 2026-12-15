@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { logout, useSession } from "@/lib/session";
+import { signOut, useAuth } from "@/lib/auth/session";
 
 export default function Nav() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
-  const user = useSession();
+  const { status, user } = useAuth();
 
   const isHome = pathname === "/";
   const isLibrary = pathname.startsWith("/games") || pathname.startsWith("/juegos");
@@ -45,15 +45,26 @@ export default function Nav() {
           <span className="coin"></span>
           <span>CRÉDITOS · 03</span>
         </div>
-        {user ? (
-          <button
-            type="button"
-            className="btn ghost auth-btn"
-            onClick={logout}
-          >
-            {user.name} ▾
-          </button>
-        ) : (
+        {status === "user" && user && (
+          <>
+            <span className="auth-name" title="Jugador">
+              {user.name}
+            </span>
+            <button
+              type="button"
+              className="btn ghost auth-btn"
+              onClick={() => void signOut()}
+            >
+              SALIR
+            </button>
+          </>
+        )}
+        {status === "needs-name" && (
+          <Link href="/auth/nombre" className="btn auth-btn">
+            ELEGIR NOMBRE
+          </Link>
+        )}
+        {status === "guest" && (
           <Link href="/auth" className="btn auth-btn">
             Iniciar Sesión
           </Link>
@@ -88,9 +99,28 @@ export default function Nav() {
         <Link href="/about" className={isAbout ? "active" : ""} onClick={close}>
           Acerca de
         </Link>
-        <Link href="/auth" className={isAuth ? "active" : ""} onClick={close}>
-          {user ? "Cuenta" : "Iniciar Sesión"}
-        </Link>
+        {status === "user" && user ? (
+          <>
+            <div className="auth-name-mobile">{user.name}</div>
+            <button
+              type="button"
+              onClick={() => {
+                close();
+                void signOut();
+              }}
+            >
+              Cerrar sesión
+            </button>
+          </>
+        ) : status === "needs-name" ? (
+          <Link href="/auth/nombre" className={isAuth ? "active" : ""} onClick={close}>
+            Elegir nombre
+          </Link>
+        ) : status === "guest" ? (
+          <Link href="/auth" className={isAuth ? "active" : ""} onClick={close}>
+            Iniciar Sesión
+          </Link>
+        ) : null}
         <div style={{ flex: 1 }}></div>
         <div
           className="pixel"

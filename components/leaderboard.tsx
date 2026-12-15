@@ -1,5 +1,5 @@
 import { listTopScores } from "@/lib/scores/queries";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicClient } from "@/lib/supabase/public";
 
 const LIMIT = 10;
 
@@ -22,9 +22,10 @@ export function LeaderboardFallback() {
   );
 }
 
-// Usa cookies() a través del cliente: debe ir dentro de <Suspense>.
+// Lectura pública sin sesión (cliente sin cookies): la sesión de quien visita
+// no interviene y no se lee en el prerenderizado. Va en <Suspense> por la red.
 export default async function Leaderboard({ gameId }: { gameId: string }) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
   const result = await listTopScores(supabase, gameId, LIMIT);
 
   if (!result.ok) {

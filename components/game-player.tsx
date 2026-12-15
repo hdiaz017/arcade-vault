@@ -14,13 +14,13 @@ import type { GameHandle } from "@/lib/engine/types";
 import { releaseAllVirtualKeys } from "@/lib/engine/virtual-keys";
 import { saveScore } from "@/lib/scores/queries";
 import { canSaveScore } from "@/lib/scores/rules";
-import { useSession } from "@/lib/session";
+import { useSession } from "@/lib/auth/session";
 import { setSkinPreference, useSkinPreference } from "@/lib/skin-preference";
 import { createClient } from "@/lib/supabase/client";
 
 type Props = { gameId: string; title: string };
 
-type SaveState = "idle" | "saving" | "saved" | "error";
+type SaveState = "idle" | "saving" | "saved" | "error" | "reserved";
 
 const TOUCH_QUERY = "(hover: none) and (pointer: coarse)";
 const TOUCH_PAUSE_HINT = "PULSA REANUDAR"; // en un móvil no hay tecla P
@@ -150,10 +150,17 @@ export default function GamePlayer({ gameId, title }: Props) {
     const match = matchRef.current;
     savingRef.current = true;
     setSaveState("saving");
-    const result = await saveScore(supabase, { gameId, name, score });
+    const result = await saveScore(supabase, {
+      gameId,
+      name,
+      score,
+      userId: user?.id,
+    });
     if (match !== matchRef.current) return; // ya empezó otra partida
     savingRef.current = false;
-    setSaveState(result.ok ? "saved" : "error");
+    setSaveState(
+      result.ok ? "saved" : result.reason === "name-reserved" ? "reserved" : "error",
+    );
   };
 
   return (
@@ -203,6 +210,8 @@ export default function GamePlayer({ gameId, title }: Props) {
           saved={saveState === "saved"}
           saving={saveState === "saving"}
           error={saveState === "error"}
+          nameReserved={saveState === "reserved"}
+          nameLocked={!!user}
           canSave={canSaveScore(name, finalScore)}
           onName={setNameEdit}
           onSave={() => save(finalScore)}

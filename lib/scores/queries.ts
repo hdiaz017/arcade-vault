@@ -140,10 +140,17 @@ export async function getBestMark(
   return { ok: true, data: toScoreRow(row, ahead.count + 1) };
 }
 
+export type SaveScoreResult =
+  | { ok: true; data: null }
+  | { ok: false; reason: "name-reserved" | "error" };
+
+// Con `userId` la base sobrescribe `player_name` con el nombre del perfil, así
+// que el nombre que viaja da igual. Sin `userId` (invitado), la base rechaza
+// los nombres reservados por un jugador registrado (`nombre_reservado`).
 export async function saveScore(
   client: Client,
-  input: { gameId: string; name: string; score: number },
-): Promise<QueryResult<null>> {
+  input: { gameId: string; name: string; score: number; userId?: string },
+): Promise<SaveScoreResult> {
   // Nunca se envían `id` ni `created_at`: los pone la base.
   const { error } = await client
     .from("scores")
@@ -151,7 +158,12 @@ export async function saveScore(
       game_id: input.gameId,
       player_name: normalizeName(input.name),
       score: input.score,
+      ...(input.userId ? { user_id: input.userId } : {}),
     })
     .abortSignal(timeout());
-  return error ? { ok: false } : { ok: true, data: null };
+  if (!error) return { ok: true, data: null };
+  return {
+    ok: false,
+    reason: error.message?.includes("nombre_reservado") ? "name-reserved" : "error",
+  };
 }

@@ -844,6 +844,7 @@ body:has(.av-player.is-touch) :is(.av-nav, footer) { display: none; }
 }
 .modal .btn[aria-busy="true"] { opacity: 0.75; cursor: wait; }
 .modal .input-row input:disabled { opacity: 0.55; cursor: wait; }
+.modal .input-row input[readonly] { color: var(--cyan); border-color: var(--line); box-shadow: none; cursor: default; }
 .save-error {
   margin: 0;
   font-family: var(--pixel);

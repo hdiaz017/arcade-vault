@@ -20,4 +20,4 @@ export type ScoreRow = {
   date: string; // "DD/MM/2026"
 };
 
-export type SessionUser = { name: string }; // máx. 10 caracteres, mayúsculas
+export type SessionUser = { id: string; name: string }; // name = profiles.username (3–10, A–Z 0–9 _)

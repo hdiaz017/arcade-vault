@@ -37,7 +37,9 @@ export function useSession(): SessionUser | null {
 }
 
 export function login(name: string): void {
+  // Temporal (SPEC 10, paso 3): `id` vacío hasta que se borre este archivo.
   const user: SessionUser = {
+    id: "",
     name: (name.trim() || "PLAYER1").toUpperCase().slice(0, 10),
   };
   localStorage.setItem(KEY, JSON.stringify(user));
